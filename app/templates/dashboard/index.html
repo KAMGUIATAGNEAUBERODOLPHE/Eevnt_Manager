@@ -1,0 +1,410 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block extra_css %}
+<style>
+  .welcome-bar {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    border-radius: var(--radius); padding: 1.5rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem; color: white; flex-wrap: wrap; gap: 1rem;
+  }
+  .welcome-left h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.2rem; font-weight: 800; margin-bottom: .25rem;
+  }
+  .welcome-left p { font-size: .83rem; opacity: .85; }
+  .welcome-right { display: flex; gap: .75rem; flex-wrap: wrap; }
+  .welcome-btn {
+    padding: .55rem 1.1rem; border-radius: var(--radius-sm);
+    font-size: .82rem; font-weight: 600; cursor: pointer;
+    transition: all .2s; text-decoration: none;
+    display: inline-flex; align-items: center; gap: .4rem;
+  }
+  .welcome-btn-white { background: white; color: #4F46E5; border: none; }
+  .welcome-btn-white:hover { background: #EEF2FF; transform: translateY(-1px); }
+  .welcome-btn-outline {
+    background: rgba(255,255,255,0.15); color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .welcome-btn-outline:hover { background: rgba(255,255,255,0.25); }
+  .kpi-icon.blue   { background: #EFF6FF; color: #3B82F6; }
+  .kpi-icon.green  { background: #ECFDF5; color: #10B981; }
+  .kpi-icon.purple { background: #F5F3FF; color: #8B5CF6; }
+  .kpi-icon.orange { background: #FFF7ED; color: #F97316; }
+  .kpi-icon.red    { background: #FEF2F2; color: #EF4444; }
+  .kpi-icon.indigo { background: #EEF2FF; color: #4F46E5; }
+  .grid-7-5 {
+    display: grid; grid-template-columns: 1.4fr 1fr;
+    gap: 1rem; margin-bottom: 1rem;
+  }
+  .right-col { display: flex; flex-direction: column; gap: 1rem; }
+  .statut-devis { background:#EFF6FF; color:#1E40AF; }
+  .statut-confirme { background:#ECFDF5; color:#065F46; }
+  .statut-en_preparation { background:#FFF7ED; color:#9A3412; }
+  .statut-livre { background:#F0FDF4; color:#166534; }
+  .statut-retourne { background:#F5F3FF; color:#5B21B6; }
+  .statut-solde { background:#F9FAFB; color:#374151; }
+  .statut-annule { background:#FEF2F2; color:#991B1B; }
+  .event-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: .85rem 0; border-bottom: 1px solid var(--gray-100);
+  }
+  .event-item:last-child { border-bottom: none; }
+  .event-date {
+    min-width: 48px; height: 52px; border-radius: 10px;
+    background: #EEF2FF; color: #4F46E5;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .event-date .day { font-size: 1.2rem; line-height: 1; }
+  .event-date .month { font-size: .65rem; text-transform: uppercase; }
+  .event-info { flex: 1; min-width: 0; }
+  .event-name {
+    font-size: .85rem; font-weight: 600; color: var(--gray-900);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .event-client { font-size: .75rem; color: var(--gray-500); margin-top: .1rem; }
+  .stock-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .7rem 0; border-bottom: 1px solid var(--gray-100);
+  }
+  .stock-item:last-child { border-bottom: none; }
+  .stock-name { font-size: .83rem; font-weight: 500; color: var(--gray-800); }
+  .stock-variant { font-size: .72rem; color: var(--gray-500); }
+  .stock-qty {
+    font-size: .85rem; font-weight: 700; color: #EF4444;
+    background: #FEF2F2; padding: .2rem .6rem;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .cmd-numero { font-weight: 600; color: #4F46E5; font-size: .82rem; }
+  .abo-warning {
+    background: #FFFBEB; border: 1px solid #FDE68A;
+    border-radius: var(--radius-sm); padding: .85rem 1rem;
+    display: flex; align-items: center; gap: .75rem;
+    margin-bottom: 1rem; font-size: .83rem; color: #92400E;
+  }
+  .empty-state {
+    text-align: center; padding: 2rem;
+    color: var(--gray-400); font-size: .83rem;
+  }
+  .empty-state i {
+    font-size: 1.5rem; display: block;
+    margin-bottom: .5rem;
+  }
+  @media(max-width:900px) {
+    .grid-7-5 { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if entreprise and entreprise.statut_abo == 'expire' %}
+<div class="abo-warning">
+  <i class="fas fa-triangle-exclamation fa-lg"></i>
+  <div>
+    <strong>Abonnement expiré !</strong>
+    Votre accès est limité. Contactez l'administrateur pour renouveler.
+  </div>
+</div>
+{% endif %}
+
+<div class="welcome-bar">
+  <div class="welcome-left">
+    <h2>Bonjour {{ current_user.prenom }} 👋</h2>
+    <p>{{ today }} &nbsp;|&nbsp;
+      {% if entreprise %}{{ entreprise.nom_entreprise }}{% endif %}
+    </p>
+  </div>
+  <div class="welcome-right">
+    <a href="/commandes/creer" class="welcome-btn welcome-btn-white">
+      <i class="fas fa-plus"></i> Nouvelle commande
+    </a>
+    <a href="/clients/creer" class="welcome-btn welcome-btn-outline">
+      <i class="fas fa-user-plus"></i> Nouveau client
+    </a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon blue"><i class="fas fa-coins"></i></div>
+      <span class="kpi-trend {{ 'up' if tendance >= 0 else 'down' }}">
+        <i class="fas fa-arrow-{{ 'up' if tendance >= 0 else 'down' }}"></i>
+        {{ tendance }}%
+      </span>
+    </div>
+    <div class="kpi-value">{{ "{:,}".format(ca_mois).replace(",", " ") }}</div>
+    <div class="kpi-label">CA ce mois (FCFA)</div>
+    <div class="kpi-sub">vs mois précédent</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon green"><i class="fas fa-clipboard-list"></i></div>
+    </div>
+    <div class="kpi-value">{{ total_commandes }}</div>
+    <div class="kpi-label">Total commandes</div>
+    <div class="kpi-sub">{{ total_devis }} devis en attente</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon purple"><i class="fas fa-users"></i></div>
+    </div>
+    <div class="kpi-value">{{ total_clients }}</div>
+    <div class="kpi-label">Clients</div>
+    <div class="kpi-sub">+{{ nouveaux_clients }} ce mois</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon orange"><i class="fas fa-truck"></i></div>
+    </div>
+    <div class="kpi-value">{{ en_cours }}</div>
+    <div class="kpi-label">Livraisons en cours</div>
+    <div class="kpi-sub">Matériel sur le terrain</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon red"><i class="fas fa-clock"></i></div>
+    </div>
+    <div class="kpi-value">{{ "{:,}".format(total_impaye).replace(",", " ") }}</div>
+    <div class="kpi-label">Impayés (FCFA)</div>
+    <div class="kpi-sub">À recouvrer</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon indigo"><i class="fas fa-calendar-check"></i></div>
+    </div>
+    <div class="kpi-value">{{ evenements_avenir|length }}</div>
+    <div class="kpi-label">Événements à venir</div>
+    <div class="kpi-sub">Prochains jours</div>
+  </div>
+</div>
+
+<div class="grid-7-5">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Évolution du chiffre d'affaires</div>
+        <div class="card-subtitle">6 derniers mois</div>
+      </div>
+    </div>
+    <canvas id="chartCA" style="max-height:220px"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Par type d'événement</div>
+        <div class="card-subtitle">Répartition du CA</div>
+      </div>
+    </div>
+    <canvas id="chartType" style="max-height:220px"></canvas>
+  </div>
+</div>
+
+<div class="grid-7-5">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Commandes récentes</div>
+        <div class="card-subtitle">Dernières activités</div>
+      </div>
+      <a href="/commandes/" class="btn btn-outline btn-sm">Voir tout</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N°</th><th>Client</th><th>Événement</th>
+            <th>Total</th><th>Restant</th><th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cmd in commandes_recentes %}
+          <tr>
+            <td><span class="cmd-numero">{{ cmd.numero_commande }}</span></td>
+            <td><strong>{{ cmd.client_prenom }} {{ cmd.client_nom }}</strong></td>
+            <td><span style="font-size:.78rem;color:var(--gray-500)">
+              {{ cmd.type_evenement or '—' }}</span></td>
+            <td><strong>{{ "{:,}".format(cmd.montant_total).replace(",", " ") }}</strong></td>
+            <td>
+              {% if cmd.montant_restant > 0 %}
+                <span style="color:#EF4444;font-weight:600;font-size:.8rem">
+                  {{ "{:,}".format(cmd.montant_restant).replace(",", " ") }}
+                </span>
+              {% else %}
+                <span style="color:#10B981;font-size:.8rem">
+                  <i class="fas fa-check"></i> Soldé
+                </span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge statut-{{ cmd.statut }}">
+                {{ cmd.statut|replace('_',' ')|title }}
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">
+            <div class="empty-state">
+              <i class="fas fa-inbox"></i>
+              Aucune commande pour le moment
+            </div>
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="right-col">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Événements à venir</div>
+          <div class="card-subtitle">Prochaines cérémonies</div>
+        </div>
+      </div>
+      {% for ev in evenements_avenir %}
+      <div class="event-item">
+        <div class="event-date">
+          <span class="day">{{ ev.date_evenement.strftime('%d') }}</span>
+          <span class="month">{{ ev.date_evenement.strftime('%b') }}</span>
+        </div>
+        <div class="event-info">
+          <div class="event-name">{{ ev.type_evenement }}</div>
+          <div class="event-client">
+            {{ ev.client_prenom }} {{ ev.client_nom }}
+            — {{ ev.lieu or 'Lieu non défini' }}
+          </div>
+        </div>
+        <span class="badge badge-{{ 'success' if ev.statut_commande == 'confirme' else 'warning' }}">
+          {{ ev.statut_commande|replace('_',' ')|title if ev.statut_commande else 'Devis' }}
+        </span>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-calendar"></i>
+        Aucun événement à venir
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <i class="fas fa-triangle-exclamation"
+               style="color:#F59E0B;margin-right:.4rem"></i>
+            Alertes stock
+          </div>
+          <div class="card-subtitle">Articles sous le seuil</div>
+        </div>
+      </div>
+      {% for s in alertes_stock %}
+      <div class="stock-item">
+        <div>
+          <div class="stock-name">{{ s.nom }}</div>
+          <div class="stock-variant">
+            {{ s.couleur or '' }}
+            {% if s.taille %} — {{ s.taille }}{% endif %}
+          </div>
+        </div>
+        <span class="stock-qty">{{ s.quantite_disponible }} restant(s)</span>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-check-circle" style="color:#10B981"></i>
+        Stock en bonne santé
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1rem">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Top 5 articles les plus loués</div>
+      <div class="card-subtitle">Par quantité totale</div>
+    </div>
+  </div>
+  <canvas id="chartArticles" style="max-height:180px"></canvas>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const evoLabels  = {{ evo_labels|safe }};
+const evoValues  = {{ evo_values|safe }};
+const typeLabels = {{ type_labels|safe }};
+const typeValues = {{ type_values|safe }};
+const artLabels  = {{ art_labels|safe }};
+const artValues  = {{ art_values|safe }};
+const COLORS = ['#4F46E5','#10B981','#F59E0B','#EF4444','#8B5CF6','#3B82F6'];
+Chart.defaults.font.family = 'Inter';
+Chart.defaults.color = '#6B7280';
+const grid = { color: 'rgba(0,0,0,0.04)', drawBorder: false };
+function fmt(v) {
+  if(v>=1000000) return (v/1000000).toFixed(1)+'M';
+  if(v>=1000) return (v/1000).toFixed(0)+'k';
+  return v;
+}
+new Chart(document.getElementById('chartCA'), {
+  type: 'line',
+  data: {
+    labels: evoLabels,
+    datasets: [{
+      data: evoValues, borderColor: '#4F46E5',
+      backgroundColor: 'rgba(79,70,229,0.08)',
+      borderWidth: 2.5, pointBackgroundColor: '#4F46E5',
+      pointRadius: 5, fill: true, tension: 0.4
+    }]
+  },
+  options: {
+    responsive: true, plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => fmt(ctx.raw)+' FCFA' } }
+    },
+    scales: {
+      x: { grid: grid },
+      y: { grid: grid, ticks: { callback: v => fmt(v) } }
+    }
+  }
+});
+new Chart(document.getElementById('chartType'), {
+  type: 'doughnut',
+  data: {
+    labels: typeLabels,
+    datasets: [{ data: typeValues, backgroundColor: COLORS,
+      borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, cutout: '60%',
+    plugins: {
+      legend: { position: 'bottom',
+        labels: { font: { size: 11 }, padding: 12, boxWidth: 10 }
+      },
+      tooltip: { callbacks: { label: ctx => ctx.label+': '+fmt(ctx.raw)+' FCFA' } }
+    }
+  }
+});
+new Chart(document.getElementById('chartArticles'), {
+  type: 'bar',
+  data: {
+    labels: artLabels,
+    datasets: [{ data: artValues, backgroundColor: COLORS,
+      borderRadius: 6, borderSkipped: false }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: grid }, y: { grid: { display: false } } }
+  }
+});
+</script>
+{% endblock %}

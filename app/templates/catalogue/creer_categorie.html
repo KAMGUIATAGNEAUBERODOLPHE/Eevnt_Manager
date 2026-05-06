@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle catégorie{% endblock %}
+{% block page_title %}Nouvelle catégorie{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Nouvelle catégorie</h1>
+    <p>Organisez vos articles par catégorie</p>
+  </div>
+  <a href="{{ url_for('catalogue.index') }}" class="btn btn-outline">
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+</div>
+<div class="card" style="max-width:500px">
+  <form method="POST">
+    <div class="form-group">
+      <label class="form-label">Nom de la catégorie <span class="req">*</span></label>
+      <input type="text" name="nom" class="form-control"
+             placeholder="Ex: Sièges, Tables, Linge de table..." required autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea name="description" class="form-control"
+                placeholder="Description optionnelle..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Icône FontAwesome</label>
+      <select name="icone" class="form-control">
+        <option value="fa-chair">🪑 Sièges (fa-chair)</option>
+        <option value="fa-table">🪞 Tables (fa-table)</option>
+        <option value="fa-tent">⛺ Tentes (fa-tent)</option>
+        <option value="fa-wine-glass">🥂 Vaisselle (fa-wine-glass)</option>
+        <option value="fa-scroll">🪄 Linge de table (fa-scroll)</option>
+        <option value="fa-lightbulb">💡 Décoration (fa-lightbulb)</option>
+        <option value="fa-box">📦 Autre (fa-box)</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-check"></i> Créer la catégorie
+      </button>
+      <a href="{{ url_for('catalogue.index') }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

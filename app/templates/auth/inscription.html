@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventPro — Créer un compte</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4F46E5; --primary-light: #6366F1;
+    --primary-dark: #3730A3; --primary-bg: #EEF2FF;
+    --gray-50: #F9FAFB; --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB; --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF; --gray-500: #6B7280;
+    --gray-600: #4B5563; --gray-700: #374151;
+    --gray-900: #111827; --white: #FFFFFF;
+    --success: #10B981; --danger: #EF4444;
+    --radius: 12px; --radius-sm: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--gray-50); min-height: 100vh;
+    display: flex; align-items: center;
+    justify-content: center; padding: 2rem 1rem;
+  }
+  .register-wrap {
+    width: 100%; max-width: 780px;
+  }
+  .register-header {
+    text-align: center; margin-bottom: 2rem;
+  }
+  .register-logo {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; color: white; margin: 0 auto 1rem;
+  }
+  .register-header h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.6rem; font-weight: 800; color: var(--gray-900);
+  }
+  .register-header p { font-size: .85rem; color: var(--gray-500); margin-top: .3rem; }
+
+  .register-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius); box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+
+  /* Steps */
+  .steps-bar {
+    display: flex; background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .step-tab {
+    flex: 1; padding: 1rem; text-align: center;
+    font-size: .78rem; font-weight: 600; color: var(--gray-400);
+    border-bottom: 2px solid transparent; transition: all .3s;
+    cursor: default;
+  }
+  .step-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .step-tab.done { color: var(--success); border-bottom-color: var(--success); }
+  .step-tab .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--gray-200); font-size: .7rem;
+    margin-right: .4rem; transition: all .3s;
+  }
+  .step-tab.active .step-num { background: var(--primary); color: white; }
+  .step-tab.done .step-num { background: var(--success); color: white; }
+
+  .form-body { padding: 2rem; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .section-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1rem; font-weight: 700; color: var(--gray-900);
+    margin-bottom: 1.25rem; display: flex; align-items: center; gap: .6rem;
+  }
+  .section-title i { color: var(--primary); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { margin-bottom: 0; }
+  .span2 { grid-column: span 2; }
+  .form-label {
+    display: block; font-size: .78rem; font-weight: 600;
+    color: var(--gray-700); margin-bottom: .4rem;
+  }
+  .req { color: var(--danger); }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute; left: .9rem; top: 50%; transform: translateY(-50%);
+    color: var(--gray-400); font-size: .82rem; pointer-events: none;
+  }
+  .form-control {
+    width: 100%; padding: .68rem .9rem .68rem 2.4rem;
+    border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+    font-size: .85rem; color: var(--gray-900); background: var(--white);
+    transition: all .2s; outline: none; font-family: 'Inter', sans-serif;
+  }
+  .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+  }
+  .form-control::placeholder { color: var(--gray-400); }
+  .form-control.no-icon { padding-left: .9rem; }
+  select.form-control { cursor: pointer; }
+  .toggle-pw {
+    position: absolute; right: .9rem; top: 50%; transform: translateY(-50%);
+    color: var(--gray-400); cursor: pointer; font-size: .82rem;
+    background: none; border: none;
+  }
+  .pw-strength {
+    margin-top: .4rem; height: 4px; border-radius: 2px;
+    background: var(--gray-200); overflow: hidden;
+  }
+  .pw-strength-bar {
+    height: 100%; border-radius: 2px; transition: all .3s;
+    width: 0%;
+  }
+  .pw-hint { font-size: .72rem; color: var(--gray-500); margin-top: .3rem; }
+
+  .info-box {
+    background: var(--primary-bg); border: 1px solid #C7D2FE;
+    border-radius: var(--radius-sm); padding: .85rem 1rem;
+    font-size: .8rem; color: #3730A3; margin-bottom: 1.25rem;
+    display: flex; gap: .6rem; align-items: flex-start;
+  }
+  .info-box i { margin-top: .1rem; flex-shrink: 0; }
+
+  .alert {
+    padding: .8rem 1rem; border-radius: var(--radius-sm);
+    margin-bottom: 1.25rem; display: flex; align-items: center;
+    gap: .6rem; font-size: .83rem; font-weight: 500;
+  }
+  .alert-danger { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+
+  .form-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 2rem; border-top: 1px solid var(--gray-100);
+    background: var(--gray-50);
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .65rem 1.4rem; border-radius: var(--radius-sm);
+    font-size: .85rem; font-weight: 600; cursor: pointer;
+    transition: all .25s; border: none; font-family: 'Inter', sans-serif;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,70,229,0.35); }
+  .btn-outline {
+    background: transparent; color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+  }
+  .btn-outline:hover { background: var(--gray-100); }
+  .login-link {
+    text-align: center; margin-top: 1.25rem;
+    font-size: .82rem; color: var(--gray-500);
+  }
+  .login-link a { color: var(--primary); font-weight: 600; text-decoration: none; }
+  .login-link a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="register-wrap">
+  <div class="register-header">
+    <div class="register-logo"><i class="fas fa-calendar-star"></i></div>
+    <h1>Créer votre compte EventPro</h1>
+    <p>Gérez votre entreprise événementielle comme un professionnel</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}" style="margin-bottom:1rem">
+        <i class="fas fa-exclamation-circle"></i> {{ message }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="register-card">
+    <!-- Steps -->
+    <div class="steps-bar">
+      <div class="step-tab active" id="tab-1">
+        <span class="step-num">1</span> Entreprise
+      </div>
+      <div class="step-tab" id="tab-2">
+        <span class="step-num">2</span> Responsable
+      </div>
+      <div class="step-tab" id="tab-3">
+        <span class="step-num">3</span> Sécurité
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.inscription') }}" id="regForm">
+      <div class="form-body">
+
+        <!-- Section 1 : Entreprise -->
+        <div class="section active" id="sec-1">
+          <div class="section-title">
+            <i class="fas fa-building"></i> Informations de l'entreprise
+          </div>
+          <div class="form-grid">
+            <div class="form-group span2">
+              <label class="form-label">Nom de l'entreprise <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-building input-icon"></i>
+                <input type="text" name="nom_entreprise" class="form-control"
+                       placeholder="Ex: Location Events Yaoundé" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email professionnel <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-envelope input-icon"></i>
+                <input type="email" name="email" class="form-control"
+                       placeholder="contact@votreentreprise.cm" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Téléphone <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-phone input-icon"></i>
+                <input type="tel" name="telephone" class="form-control"
+                       placeholder="+237 6XX XXX XXX" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ville <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-map-marker-alt input-icon"></i>
+                <select name="ville" class="form-control" required>
+                  <option value="">-- Sélectionner --</option>
+                  <option>Yaoundé</option><option>Douala</option>
+                  <option>Bafoussam</option><option>Garoua</option>
+                  <option>Maroua</option><option>Bamenda</option>
+                  <option>Ngaoundéré</option><option>Bertoua</option>
+                  <option>Ebolowa</option><option>Buea</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Numéro IFU</label>
+              <div class="input-wrap">
+                <i class="fas fa-id-card input-icon"></i>
+                <input type="text" name="numero_ifu" class="form-control"
+                       placeholder="Numéro contribuable">
+              </div>
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Adresse</label>
+              <div class="input-wrap">
+                <i class="fas fa-location-dot input-icon"></i>
+                <input type="text" name="adresse" class="form-control"
+                       placeholder="Quartier, rue...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2 : Responsable -->
+        <div class="section" id="sec-2">
+          <div class="section-title">
+            <i class="fas fa-user-tie"></i> Informations du responsable (Patron)
+          </div>
+          <div class="info-box">
+            <i class="fas fa-info-circle"></i>
+            Ces informations serviront à vérifier votre identité en cas de perte d'accès à votre compte.
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Nom <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-user input-icon"></i>
+                <input type="text" name="nom_patron" class="form-control"
+                       placeholder="Ex: KAMGA" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Prénom <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-user input-icon"></i>
+                <input type="text" name="prenom_patron" class="form-control"
+                       placeholder="Ex: Jean-Marie" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date de naissance</label>
+              <div class="input-wrap">
+                <i class="fas fa-calendar input-icon"></i>
+                <input type="date" name="date_naissance_patron" class="form-control">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Téléphone personnel</label>
+              <div class="input-wrap">
+                <i class="fas fa-phone input-icon"></i>
+                <input type="tel" name="telephone" class="form-control"
+                       placeholder="+237 6XX XXX XXX">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3 : Sécurité -->
+        <div class="section" id="sec-3">
+          <div class="section-title">
+            <i class="fas fa-shield-halved"></i> Sécurité du compte
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Mot de passe <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" name="mot_de_passe" id="pwField"
+                       class="form-control" placeholder="Min. 8 caractères"
+                       required oninput="checkStrength(this.value)">
+                <button type="button" class="toggle-pw" onclick="togglePw('pwField','eye1')">
+                  <i class="fas fa-eye" id="eye1"></i>
+                </button>
+              </div>
+              <div class="pw-strength"><div class="pw-strength-bar" id="strengthBar"></div></div>
+              <div class="pw-hint" id="strengthText">Entrez un mot de passe</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirmer <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" name="confirmer_mot_de_passe" id="pwConfirm"
+                       class="form-control" placeholder="Répétez le mot de passe" required>
+                <button type="button" class="toggle-pw" onclick="togglePw('pwConfirm','eye2')">
+                  <i class="fas fa-eye" id="eye2"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Question secrète 1 <span class="req">*</span></label>
+              <select name="question_1" class="form-control no-icon" required>
+                <option value="">-- Choisir une question --</option>
+                <option value="Nom de jeune fille de votre mère ?">Nom de jeune fille de votre mère ?</option>
+                <option value="Nom de votre premier employé ?">Nom de votre premier employé ?</option>
+                <option value="Ville de naissance de votre père ?">Ville de naissance de votre père ?</option>
+                <option value="Nom de votre école primaire ?">Nom de votre école primaire ?</option>
+                <option value="Surnom d'enfance ?">Surnom d'enfance ?</option>
+              </select>
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Réponse 1 <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-key input-icon"></i>
+                <input type="text" name="reponse_1" class="form-control"
+                       placeholder="Votre réponse (insensible à la casse)" required>
+              </div>
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Question secrète 2 <span class="req">*</span></label>
+              <select name="question_2" class="form-control no-icon" required>
+                <option value="">-- Choisir une question --</option>
+                <option value="Plat préféré de votre enfance ?">Plat préféré de votre enfance ?</option>
+                <option value="Prénom de votre meilleur(e) ami(e) d'enfance ?">Prénom de votre meilleur(e) ami(e) d'enfance ?</option>
+                <option value="Nom de votre quartier d'enfance ?">Nom de votre quartier d'enfance ?</option>
+                <option value="Marque de votre premier téléphone ?">Marque de votre premier téléphone ?</option>
+                <option value="Prénom de votre grand-mère maternelle ?">Prénom de votre grand-mère maternelle ?</option>
+              </select>
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Réponse 2 <span class="req">*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-key input-icon"></i>
+                <input type="text" name="reponse_2" class="form-control"
+                       placeholder="Votre réponse (insensible à la casse)" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- form-body -->
+
+      <div class="form-footer">
+        <button type="button" class="btn btn-outline" id="btnPrev"
+                onclick="prevStep()" style="visibility:hidden">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <span id="stepInfo" style="font-size:.8rem;color:#6B7280">Étape 1 / 3</span>
+        <button type="button" class="btn btn-primary" id="btnNext" onclick="nextStep()">
+          Suivant <i class="fas fa-arrow-right"></i>
+        </button>
+        <button type="submit" class="btn btn-primary" id="btnSubmit" style="display:none">
+          <i class="fas fa-check"></i> Créer mon compte
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="login-link">
+    Déjà un compte ? <a href="{{ url_for('auth.login') }}">Se connecter</a>
+  </div>
+</div>
+
+<script>
+let step = 1;
+const total = 3;
+
+function goStep(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + n).classList.add('active');
+  for(let i = 1; i <= total; i++) {
+    const tab = document.getElementById('tab-' + i);
+    tab.classList.remove('active','done');
+    if(i < n) tab.classList.add('done');
+    else if(i === n) tab.classList.add('active');
+  }
+  step = n;
+  document.getElementById('stepInfo').textContent = `Étape ${n} / ${total}`;
+  document.getElementById('btnPrev').style.visibility = n === 1 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').style.display = n === total ? 'none' : 'flex';
+  document.getElementById('btnSubmit').style.display = n === total ? 'flex' : 'none';
+}
+
+function validateStep(n) {
+  const section = document.getElementById('sec-' + n);
+  let valid = true;
+  section.querySelectorAll('[required]').forEach(el => {
+    el.style.borderColor = '';
+    if (!el.value.trim()) {
+      el.style.borderColor = '#EF4444';
+      valid = false;
+    }
+  });
+  if(n === 3) {
+    const pw = document.getElementById('pwField').value;
+    const conf = document.getElementById('pwConfirm').value;
+    if(pw !== conf) {
+      document.getElementById('pwConfirm').style.borderColor = '#EF4444';
+      alert('Les mots de passe ne correspondent pas.');
+      valid = false;
+    }
+    if(pw.length < 8) {
+      document.getElementById('pwField').style.borderColor = '#EF4444';
+      alert('Le mot de passe doit contenir au moins 8 caractères.');
+      valid = false;
+    }
+  }
+  return valid;
+}
+
+function nextStep() {
+  if(!validateStep(step)) return;
+  if(step < total) goStep(step + 1);
+}
+function prevStep() { if(step > 1) goStep(step - 1); }
+
+function togglePw(fieldId, iconId) {
+  const f = document.getElementById(fieldId);
+  const i = document.getElementById(iconId);
+  f.type = f.type === 'password' ? 'text' : 'password';
+  i.className = f.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+
+function checkStrength(pw) {
+  const bar = document.getElementById('strengthBar');
+  const txt = document.getElementById('strengthText');
+  let score = 0;
+  if(pw.length >= 8) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    {w:'0%',  c:'#EF4444', t:'Trop court'},
+    {w:'25%', c:'#EF4444', t:'Faible'},
+    {w:'50%', c:'#F59E0B', t:'Moyen'},
+    {w:'75%', c:'#3B82F6', t:'Bon'},
+    {w:'100%',c:'#10B981', t:'Excellent'}
+  ];
+  const l = levels[score];
+  bar.style.width = l.w;
+  bar.style.background = l.c;
+  txt.textContent = l.t;
+  txt.style.color = l.c;
+}
+</script>
+</body>
+</html>

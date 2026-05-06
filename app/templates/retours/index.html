@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Retours{% endblock %}
+{% block page_title %}Retours{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Retours de matériel</h1>
+    <p>Gestion des retours et cautions</p>
+  </div>
+</div>
+
+{% if commandes_livrees %}
+<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;
+     padding:1rem 1.25rem;margin-bottom:1rem">
+  <div style="font-weight:600;color:#1E40AF;margin-bottom:.75rem;font-size:.88rem">
+    <i class="fas fa-truck"></i> Commandes livrées en attente de retour
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+    {% for cm in commandes_livrees %}
+    <a href="{{ url_for('retours.creer', commande_id=cm.id) }}"
+       style="display:inline-flex;align-items:center;gap:.5rem;
+              padding:.5rem 1rem;background:white;border:1px solid #BFDBFE;
+              border-radius:8px;font-size:.82rem;font-weight:600;
+              color:#1E40AF;text-decoration:none;transition:all .2s"
+       onmouseover="this.style.background='#EFF6FF'"
+       onmouseout="this.style.background='white'">
+      <i class="fas fa-rotate-left"></i>
+      {{ cm.numero_commande }} — {{ cm.client_prenom }} {{ cm.client_nom }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Historique des retours</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Commande</th><th>Client</th><th>Attendu</th>
+          <th>Reçu</th><th>Cassé</th><th>Manquant</th>
+          <th>Pénalité</th><th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in retours %}
+        <tr>
+          <td>
+            <a href="{{ url_for('commandes.detail', id=r.commande_id) }}"
+               style="font-weight:700;color:var(--primary)">
+              {{ r.numero_commande }}
+            </a>
+          </td>
+          <td><strong>{{ r.client_prenom }} {{ r.client_nom }}</strong></td>
+          <td style="text-align:center">{{ r.quantite_attendue }}</td>
+          <td style="text-align:center">
+            <span class="badge {{ 'badge-success' if r.quantite_recue == r.quantite_attendue else 'badge-warning' }}">
+              {{ r.quantite_recue }}
+            </span>
+          </td>
+          <td style="text-align:center">
+            {% if r.quantite_cassee > 0 %}
+            <span class="badge badge-danger">{{ r.quantite_cassee }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if r.quantite_manquante > 0 %}
+            <span class="badge badge-danger">{{ r.quantite_manquante }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if r.montant_penalite > 0 %}
+            <strong style="color:#EF4444">
+              {{ "{:,}".format(r.montant_penalite).replace(",", " ") }} FCFA
+            </strong>
+            {% else %}
+            <span style="color:#10B981">Aucune</span>
+            {% endif %}
+          </td>
+          <td style="font-size:.8rem;color:var(--gray-500)">
+            {{ r.date_retour.strftime('%d/%m/%Y') if r.date_retour else '—' }}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align:center;padding:3rem;color:var(--gray-400)">
+            <i class="fas fa-rotate-left" style="font-size:2rem;display:block;margin-bottom:.75rem"></i>
+            Aucun retour enregistré
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

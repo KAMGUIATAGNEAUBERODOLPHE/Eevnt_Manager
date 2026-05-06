@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Factures{% endblock %}
+{% block page_title %}Factures{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Factures</h1>
+    <p>{{ factures|length }} facture(s) générée(s)</p>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Historique des factures</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>N° Facture</th><th>Commande</th><th>Client</th>
+          <th>Type</th><th>Montant</th><th>Date</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in factures %}
+        <tr>
+          <td><strong style="color:var(--primary)">{{ f.numero_facture }}</strong></td>
+          <td>
+            <a href="{{ url_for('commandes.detail', id=f.commande_id) }}"
+               style="color:var(--primary);font-size:.82rem">
+              {{ f.numero_commande }}
+            </a>
+          </td>
+          <td><strong>{{ f.client_prenom }} {{ f.client_nom }}</strong></td>
+          <td>
+            <span class="badge {{ 'badge-primary' if f.type_facture=='facture' else 'badge-info' if f.type_facture=='devis' else 'badge-success' }}">
+              {{ f.type_facture|title }}
+            </span>
+          </td>
+          <td>
+            <strong>{{ "{:,}".format(f.montant_total).replace(",", " ") }} FCFA</strong>
+          </td>
+          <td style="font-size:.8rem;color:var(--gray-500)">
+            {{ f.date_generation.strftime('%d/%m/%Y à %H:%M') if f.date_generation else '—' }}
+          </td>
+          <td>
+            <form method="POST"
+                  action="{{ url_for('facturation.generer_facture', commande_id=f.commande_id) }}">
+              <input type="hidden" name="type_facture" value="{{ f.type_facture }}">
+              <button type="submit" class="btn btn-outline btn-sm">
+                <i class="fas fa-download"></i> PDF
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" style="text-align:center;padding:3rem;color:var(--gray-400)">
+            <i class="fas fa-file-invoice" style="font-size:2rem;display:block;margin-bottom:.75rem"></i>
+            Aucune facture générée
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

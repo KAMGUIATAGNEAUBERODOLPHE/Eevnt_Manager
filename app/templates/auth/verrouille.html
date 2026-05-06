@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventPro — Session verrouillée</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4F46E5; --primary-light: #6366F1;
+    --primary-bg: #EEF2FF; --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6; --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB; --gray-400: #9CA3AF;
+    --gray-500: #6B7280; --gray-700: #374151;
+    --gray-900: #111827; --white: #FFFFFF;
+    --danger: #EF4444; --radius-sm: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    min-height: 100vh; display: flex;
+    align-items: center; justify-content: center; padding: 1rem;
+  }
+  .lock-card {
+    background: var(--white); border-radius: 20px;
+    padding: 2.5rem; width: 100%; max-width: 400px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    text-align: center; animation: popIn .4s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .lock-icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--primary-bg); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; margin: 0 auto 1.5rem;
+    animation: pulse 2s infinite;
+  }
+  h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--gray-900); margin-bottom: .4rem;
+  }
+  .subtitle {
+    font-size: .83rem; color: var(--gray-500);
+    margin-bottom: 2rem; line-height: 1.6;
+  }
+  .alert-danger {
+    background: #FEF2F2; color: #991B1B;
+    border: 1px solid #FECACA; border-radius: var(--radius-sm);
+    padding: .75rem 1rem; font-size: .82rem;
+    margin-bottom: 1.25rem; display: flex;
+    align-items: center; gap: .5rem;
+  }
+  .form-group { margin-bottom: 1rem; text-align: left; }
+  .form-label {
+    display: block; font-size: .78rem; font-weight: 600;
+    color: var(--gray-700); margin-bottom: .4rem;
+  }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute; left: .9rem; top: 50%;
+    transform: translateY(-50%); color: var(--gray-400);
+    font-size: .82rem; pointer-events: none;
+  }
+  .form-control {
+    width: 100%; padding: .72rem .9rem .72rem 2.4rem;
+    border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+    font-size: .85rem; color: var(--gray-900);
+    outline: none; transition: all .2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+  }
+  .toggle-pw {
+    position: absolute; right: .9rem; top: 50%;
+    transform: translateY(-50%); color: var(--gray-400);
+    cursor: pointer; background: none; border: none; font-size: .82rem;
+  }
+  .btn-unlock {
+    width: 100%; padding: .8rem;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white; border: none; border-radius: var(--radius-sm);
+    font-size: .9rem; font-weight: 600; cursor: pointer;
+    transition: all .3s; font-family: 'Inter', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+    margin-bottom: 1rem;
+  }
+  .btn-unlock:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(79,70,229,0.4);
+  }
+  .logout-link {
+    font-size: .8rem; color: var(--gray-500);
+    text-decoration: none; display: block;
+  }
+  .logout-link:hover { color: var(--danger); }
+  .user-info {
+    display: flex; align-items: center; gap: .75rem;
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm); padding: .75rem 1rem;
+    margin-bottom: 1.5rem; text-align: left;
+  }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: .8rem; font-weight: 700; flex-shrink: 0;
+  }
+  .user-name { font-size: .85rem; font-weight: 600; color: var(--gray-900); }
+  .user-role { font-size: .72rem; color: var(--gray-500); }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(.85) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(79,70,229,0.3); }
+    50%      { box-shadow: 0 0 0 12px rgba(79,70,229,0); }
+  }
+</style>
+</head>
+<body>
+<div class="lock-card">
+  <div class="lock-icon"><i class="fas fa-lock"></i></div>
+  <h1>Session verrouillée</h1>
+  <p class="subtitle">Votre session a été verrouillée pour des raisons de sécurité. Entrez votre mot de passe pour reprendre.</p>
+
+  <div class="user-info">
+    <div class="user-avatar">
+      {{ current_user.prenom[0] }}{{ current_user.nom[0] }}
+    </div>
+    <div>
+      <div class="user-name">{{ current_user.nom_complet }}</div>
+      <div class="user-role">{{ current_user.role|title }}</div>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert-{{ category }}" style="margin-bottom:1rem;padding:.75rem;border-radius:8px;font-size:.82rem;display:flex;align-items:center;gap:.5rem;background:#FEF2F2;color:#991B1B;border:1px solid #FECACA">
+        <i class="fas fa-exclamation-circle"></i> {{ message }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('auth.deverrouiller') }}">
+    <div class="form-group">
+      <label class="form-label">Mot de passe de verrouillage</label>
+      <div class="input-wrap">
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" name="mot_de_passe" id="lockPw"
+               class="form-control" placeholder="••••••••"
+               required autofocus>
+        <button type="button" class="toggle-pw" onclick="togglePw()">
+          <i class="fas fa-eye" id="eyeIcon"></i>
+        </button>
+      </div>
+    </div>
+    <button type="submit" class="btn-unlock">
+      <i class="fas fa-unlock"></i> Déverrouiller
+    </button>
+  </form>
+
+  <a href="{{ url_for('auth.logout') }}" class="logout-link">
+    <i class="fas fa-sign-out-alt"></i> Se déconnecter à la place
+  </a>
+</div>
+
+<script>
+function togglePw() {
+  const f = document.getElementById('lockPw');
+  const i = document.getElementById('eyeIcon');
+  f.type = f.type === 'password' ? 'text' : 'password';
+  i.className = f.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+</script>
+</body>
+</html>

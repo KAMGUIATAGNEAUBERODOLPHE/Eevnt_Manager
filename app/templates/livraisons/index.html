@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Livraisons{% endblock %}
+{% block page_title %}Livraisons{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Livraisons</h1>
+    <p>Suivi des livraisons et équipes terrain</p>
+  </div>
+  <div style="display:flex;gap:.75rem">
+    <a href="{{ url_for('livraisons.equipes') }}" class="btn btn-outline">
+      <i class="fas fa-people-group"></i> Équipes
+    </a>
+    <a href="{{ url_for('livraisons.creer') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Planifier livraison
+    </a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Toutes les livraisons</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Commande</th><th>Client</th><th>Événement</th>
+          <th>Équipe</th><th>Date livraison</th><th>Retour prévu</th>
+          <th>Statut</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in livraisons %}
+        <tr>
+          <td>
+            <a href="{{ url_for('commandes.detail', id=l.commande_id) }}"
+               style="font-weight:700;color:var(--primary)">
+              {{ l.numero_commande }}
+            </a>
+          </td>
+          <td>
+            <div style="font-weight:600">{{ l.client_prenom }} {{ l.client_nom }}</div>
+            <div style="font-size:.75rem;color:var(--gray-500)">{{ l.client_tel }}</div>
+          </td>
+          <td>
+            <div>{{ l.type_evenement or '—' }}</div>
+            {% if l.date_evenement %}
+            <div style="font-size:.75rem;color:var(--gray-500)">
+              {{ l.date_evenement.strftime('%d/%m/%Y') }}
+            </div>
+            {% endif %}
+          </td>
+          <td>{{ l.equipe_nom or '—' }}</td>
+          <td>
+            {% if l.date_livraison %}
+              {{ l.date_livraison.strftime('%d/%m/%Y %H:%M') if l.date_livraison else '—' }}
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if l.date_retour_prevu %}
+              {{ l.date_retour_prevu.strftime('%d/%m/%Y %H:%M') if l.date_retour_prevu else '—' }}
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            <span class="badge
+              {% if l.statut == 'livre' %}badge-success
+              {% elif l.statut == 'en_route' %}badge-warning
+              {% elif l.statut == 'termine' %}badge-gray
+              {% else %}badge-info{% endif %}">
+              {{ l.statut|replace('_',' ')|title }}
+            </span>
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('livraisons.changer_statut', id=l.id) }}">
+              <select name="statut" class="form-control" style="width:130px;font-size:.78rem"
+                      onchange="this.form.submit()">
+                {% for s, label in [('planifie','Planifié'),('en_route','En route'),
+                                     ('livre','Livré'),('retour_en_cours','Retour en cours'),
+                                     ('termine','Terminé')] %}
+                <option value="{{ s }}" {% if l.statut==s %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align:center;padding:3rem;color:var(--gray-400)">
+            <i class="fas fa-truck" style="font-size:2rem;display:block;margin-bottom:.75rem"></i>
+            Aucune livraison planifiée
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

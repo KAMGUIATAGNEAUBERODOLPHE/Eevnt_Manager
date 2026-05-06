@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventPro — Connexion</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4F46E5; --primary-light: #6366F1;
+    --primary-dark: #3730A3; --primary-bg: #EEF2FF;
+    --gray-50: #F9FAFB; --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB; --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF; --gray-500: #6B7280;
+    --gray-600: #4B5563; --gray-700: #374151;
+    --gray-900: #111827; --white: #FFFFFF;
+    --success: #10B981; --danger: #EF4444;
+    --warning: #F59E0B;
+    --radius: 12px; --radius-sm: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--gray-50);
+    min-height: 100vh; display: flex;
+  }
+
+  /* ── Panneau gauche ── */
+  .left-panel {
+    width: 45%; background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 3rem; position: relative; overflow: hidden;
+  }
+  .left-panel::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .left-content { position: relative; z-index: 1; text-align: center; color: white; }
+  .left-logo {
+    width: 70px; height: 70px; border-radius: 20px;
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; margin: 0 auto 1.5rem;
+  }
+  .left-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 2rem; font-weight: 800; margin-bottom: .5rem;
+  }
+  .left-sub {
+    font-size: .9rem; opacity: .8; line-height: 1.6;
+    max-width: 320px; margin: 0 auto 2.5rem;
+  }
+  .features { display: flex; flex-direction: column; gap: .9rem; text-align: left; }
+  .feature-item {
+    display: flex; align-items: center; gap: .85rem;
+    background: rgba(255,255,255,0.1); backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px; padding: .8rem 1rem;
+  }
+  .feature-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .9rem; flex-shrink: 0;
+  }
+  .feature-text { font-size: .82rem; opacity: .9; }
+  .feature-text strong { display: block; font-weight: 600; opacity: 1; }
+
+  /* ── Panneau droit ── */
+  .right-panel {
+    flex: 1; display: flex; align-items: center;
+    justify-content: center; padding: 2rem;
+  }
+  .login-box {
+    width: 100%; max-width: 420px;
+  }
+  .login-header { margin-bottom: 2rem; }
+  .login-header h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.6rem; font-weight: 800;
+    color: var(--gray-900); margin-bottom: .4rem;
+  }
+  .login-header p { font-size: .85rem; color: var(--gray-500); }
+
+  .alert {
+    padding: .8rem 1rem; border-radius: var(--radius-sm);
+    margin-bottom: 1.25rem; display: flex; align-items: center;
+    gap: .6rem; font-size: .83rem; font-weight: 500;
+  }
+  .alert-danger { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+  .alert-success { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+  .alert-warning { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+  .alert-info { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+
+  .form-group { margin-bottom: 1.1rem; }
+  .form-label {
+    display: block; font-size: .8rem; font-weight: 600;
+    color: var(--gray-700); margin-bottom: .4rem;
+  }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute; left: .9rem; top: 50%; transform: translateY(-50%);
+    color: var(--gray-400); font-size: .85rem; pointer-events: none;
+  }
+  .form-control {
+    width: 100%; padding: .72rem .9rem .72rem 2.5rem;
+    border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+    font-size: .85rem; color: var(--gray-900);
+    background: var(--white); transition: all .2s; outline: none;
+    font-family: 'Inter', sans-serif;
+  }
+  .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+  }
+  .form-control::placeholder { color: var(--gray-400); }
+  .toggle-pw {
+    position: absolute; right: .9rem; top: 50%; transform: translateY(-50%);
+    color: var(--gray-400); cursor: pointer; font-size: .85rem;
+    background: none; border: none; padding: 0;
+  }
+  .toggle-pw:hover { color: var(--gray-600); }
+
+  .form-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .remember {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .8rem; color: var(--gray-600); cursor: pointer;
+  }
+  .remember input { accent-color: var(--primary); }
+  .forgot-link {
+    font-size: .8rem; color: var(--primary); text-decoration: none; font-weight: 500;
+  }
+  .forgot-link:hover { text-decoration: underline; }
+
+  .btn-login {
+    width: 100%; padding: .8rem;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white; border: none; border-radius: var(--radius-sm);
+    font-family: 'Inter', sans-serif; font-size: .9rem; font-weight: 600;
+    cursor: pointer; transition: all .3s;
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+  }
+  .btn-login:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(79,70,229,0.4);
+  }
+  .btn-login:active { transform: translateY(0); }
+
+  .divider {
+    display: flex; align-items: center; gap: 1rem;
+    margin: 1.5rem 0; color: var(--gray-400); font-size: .78rem;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--gray-200);
+  }
+
+  .btn-register {
+    width: 100%; padding: .75rem;
+    background: transparent; color: var(--primary);
+    border: 1px solid var(--primary); border-radius: var(--radius-sm);
+    font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 600;
+    cursor: pointer; transition: all .25s; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+  }
+  .btn-register:hover { background: var(--primary-bg); }
+
+  .login-footer {
+    margin-top: 2rem; text-align: center;
+    font-size: .75rem; color: var(--gray-400);
+  }
+
+  @media(max-width: 768px) {
+    .left-panel { display: none; }
+    .right-panel { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Panneau gauche -->
+<div class="left-panel">
+  <div class="left-content">
+    <div class="left-logo"><i class="fas fa-calendar-star"></i></div>
+    <h1 class="left-title">EventManagerPro</h1>
+    <p class="left-sub">La solution complète pour gérer votre entreprise de location événementielle au Cameroun.</p>
+    <div class="features">
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-boxes-stacked"></i></div>
+        <div class="feature-text">
+          <strong>Gestion du stock</strong>
+          Chaises, tables, housses, nappes et plus encore
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-file-invoice"></i></div>
+        <div class="feature-text">
+          <strong>Facturation automatique</strong>
+          Devis et factures PDF professionnels
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
+        <div class="feature-text">
+          <strong>Rapports & Analyses</strong>
+          Suivez vos performances en temps réel
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-users"></i></div>
+        <div class="feature-text">
+          <strong>Multi-utilisateurs</strong>
+          Patron, gestionnaire et magasinier
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Panneau droit -->
+<div class="right-panel">
+  <div class="login-box">
+    <div class="login-header">
+      <h1>Bon retour </h1>
+      <p>Connectez-vous à votre espace de gestion</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+          <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}triangle-exclamation{% else %}info-circle{% endif %}"></i>
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div class="form-group">
+        <label class="form-label">Adresse email</label>
+        <div class="input-wrap">
+          <i class="fas fa-envelope input-icon"></i>
+          <input type="email" name="email" class="form-control"
+                 placeholder="votre@email.com" required autofocus>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock input-icon"></i>
+          <input type="password" name="mot_de_passe" id="pwInput"
+                 class="form-control" placeholder="••••••••" required>
+          <button type="button" class="toggle-pw" onclick="togglePw()">
+            <i class="fas fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+      </div>
+      <div class="form-footer">
+        <label class="remember">
+          <input type="checkbox"> Se souvenir de moi
+        </label>
+        <a href="{{ url_for('auth.mot_de_passe_oublie') }}" class="forgot-link">
+          Mot de passe oublié ?
+        </a>
+      </div>
+      <button type="submit" class="btn-login">
+        <i class="fas fa-sign-in-alt"></i> Se connecter
+      </button>
+    </form>
+
+    <div class="divider">ou</div>
+
+    <a href="{{ url_for('auth.inscription') }}" class="btn-register">
+      <i class="fas fa-building"></i> Créer un compte entreprise
+    </a>
+
+    <div class="login-footer">
+      © 2026 EvenMangertPro — Solution de gestion événementielle Cameroun
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePw() {
+  const input = document.getElementById('pwInput');
+  const icon = document.getElementById('eyeIcon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'fas fa-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'fas fa-eye';
+  }
+}
+</script>
+</body>
+</html>

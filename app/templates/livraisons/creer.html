@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Planifier une livraison{% endblock %}
+{% block page_title %}Planifier une livraison{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Planifier une livraison</h1>
+  </div>
+  <a href="{{ url_for('livraisons.index') }}" class="btn btn-outline">
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+</div>
+<div class="card" style="max-width:650px">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group span2">
+        <label class="form-label">Commande <span class="req">*</span></label>
+        <select name="commande_id" class="form-control" required>
+          <option value="">-- Sélectionner --</option>
+          {% for c in commandes %}
+          <option value="{{ c.id }}">
+            {{ c.numero_commande }} — {{ c.client_prenom }} {{ c.client_nom }}
+            {% if c.type_evenement %} ({{ c.type_evenement }}){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+        {% if not commandes %}
+        <div style="margin-top:.5rem;font-size:.78rem;color:#F59E0B">
+          <i class="fas fa-triangle-exclamation"></i>
+          Aucune commande confirmée à livrer.
+        </div>
+        {% endif %}
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Équipe assignée</label>
+        <select name="equipe_id" class="form-control">
+          <option value="">-- Aucune équipe --</option>
+          {% for eq in equipes %}
+          <option value="{{ eq.id }}">{{ eq.nom }}
+            {% if eq.chef_equipe %} — Chef: {{ eq.chef_equipe }}{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Adresse de livraison</label>
+        <input type="text" name="adresse_livraison" class="form-control"
+               placeholder="Ex: Salle des fêtes de Bastos, Yaoundé">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date & heure de livraison <span class="req">*</span></label>
+        <input type="datetime-local" name="date_livraison" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date & heure de retour prévu</label>
+        <input type="datetime-local" name="date_retour_prevu" class="form-control">
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control"
+                  placeholder="Instructions pour l'équipe..."></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-check"></i> Planifier
+      </button>
+      <a href="{{ url_for('livraisons.index') }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% block title %}{{ commande.numero_commande }}{% endblock %}
+{% block page_title %}Détail commande{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>{{ commande.numero_commande }}</h1>
+    <p>Créée le {{ commande.date_creation.strftime('%d/%m/%Y à %H:%M') if commande.date_creation else '' }}</p>
+  </div>
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+    <form method="POST" action="{{ url_for('facturation.generer_facture', commande_id=commande.id) }}" style="display:inline">
+      <input type="hidden" name="type_facture" value="facture">
+      <button type="submit" class="btn btn-success">
+        <i class="fas fa-file-pdf"></i> Generer facture PDF
+      </button>
+    </form>
+    <span class="badge statut-{{ commande.statut }}" style="font-size:.85rem;padding:.4rem 1rem">
+      {{ commande.statut|replace('_',' ')|title }}
+    </span>
+    <div style="display:flex;gap:.5rem">
+      {% for s, label in [
+        ('confirme','Confirmer'),('en_preparation','En préparation'),
+        ('livre','Livré'),('retourne','Retourné'),
+        ('solde','Soldé'),('annule','Annuler')
+      ] %}
+      {% if commande.statut != s %}
+      <form method="POST" action="{{ url_for('commandes.changer_statut', id=commande.id) }}">
+        <input type="hidden" name="statut" value="{{ s }}">
+        <button type="submit" class="btn btn-outline btn-sm">{{ label }}</button>
+      </form>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+  <!-- Client -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem">
+      <i class="fas fa-user" style="color:var(--primary);margin-right:.5rem"></i>Client
+    </div>
+    <div style="font-size:.88rem;display:flex;flex-direction:column;gap:.6rem">
+      <div style="font-weight:700;font-size:1rem">
+        {{ commande.client_prenom }} {{ commande.client_nom }}
+      </div>
+      <div><i class="fas fa-phone" style="color:var(--primary);width:16px"></i>
+        {{ commande.client_tel }}</div>
+      {% if commande.client_email %}
+      <div><i class="fas fa-envelope" style="color:var(--primary);width:16px"></i>
+        {{ commande.client_email }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Événement -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem">
+      <i class="fas fa-calendar-star" style="color:var(--primary);margin-right:.5rem"></i>Événement
+    </div>
+    {% if commande.type_evenement %}
+    <div style="font-size:.88rem;display:flex;flex-direction:column;gap:.6rem">
+      <div style="font-weight:700">{{ commande.type_evenement }}</div>
+      {% if commande.date_evenement %}
+      <div><i class="fas fa-calendar" style="color:var(--primary);width:16px"></i>
+        {{ commande.date_evenement.strftime('%d/%m/%Y') }}
+        {% if commande.heure_debut %} à {{ commande.heure_debut }}{% endif %}
+      </div>
+      {% endif %}
+      {% if commande.lieu %}
+      <div><i class="fas fa-map-marker-alt" style="color:var(--primary);width:16px"></i>
+        {{ commande.lieu }}{% if commande.ville_ev %}, {{ commande.ville_ev }}{% endif %}
+      </div>
+      {% endif %}
+      {% if commande.nombre_invites %}
+      <div><i class="fas fa-users" style="color:var(--primary);width:16px"></i>
+        {{ commande.nombre_invites }} invités
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <p style="color:var(--gray-400);font-size:.85rem">Aucun événement associé</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Lignes commande -->
+<div class="card" style="margin-bottom:1rem">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fas fa-boxes-stacked" style="color:var(--primary);margin-right:.5rem"></i>
+      Matériel loué
+    </div>
+    <div style="font-size:.82rem;color:var(--gray-500)">
+      {{ commande.nombre_jours }} jour(s) —
+      {{ commande.date_debut_location.strftime('%d/%m/%Y') if commande.date_debut_location else '' }}
+      au {{ commande.date_fin_location.strftime('%d/%m/%Y') if commande.date_fin_location else '' }}
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Désignation</th><th>Qté</th><th>Prix/j</th><th>Jours</th><th>Sous-total</th></tr>
+      </thead>
+      <tbody>
+        {% for l in lignes %}
+        <tr>
+          <td><strong>{{ l.designation }}</strong></td>
+          <td style="text-align:center">{{ l.quantite }}</td>
+          <td>{{ "{:,}".format(l.prix_unitaire).replace(",", " ") }} FCFA</td>
+          <td style="text-align:center">{{ l.nombre_jours }}</td>
+          <td><strong>{{ "{:,}".format(l.sous_total).replace(",", " ") }} FCFA</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr style="background:var(--gray-50)">
+          <td colspan="4" style="text-align:right;font-weight:700;padding:.85rem 1rem">TOTAL</td>
+          <td style="font-weight:800;font-size:1.1rem;color:var(--primary);padding:.85rem 1rem">
+            {{ "{:,}".format(commande.montant_total).replace(",", " ") }} FCFA
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+  <!-- Paiements -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-money-bill" style="color:var(--primary);margin-right:.5rem"></i>Paiements
+      </div>
+      {% if commande.montant_restant > 0 %}
+      <button type="button" class="btn btn-primary btn-sm"
+              onclick="document.getElementById('modalPaiement').style.display='flex'">
+        <i class="fas fa-plus"></i> Paiement
+      </button>
+      {% endif %}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem">
+      {% for p in paiements %}
+      <div style="display:flex;justify-content:space-between;align-items:center;
+           padding:.6rem .75rem;background:var(--gray-50);border-radius:8px;font-size:.83rem">
+        <div>
+          <span style="font-weight:600">{{ "{:,}".format(p.montant).replace(",", " ") }} FCFA</span>
+          <span class="badge badge-gray" style="margin-left:.5rem">{{ p.type_paiement }}</span>
+        </div>
+        <span style="color:var(--gray-500)">
+          {{ p.date_paiement.strftime('%d/%m/%Y') if p.date_paiement else '' }}
+        </span>
+      </div>
+      {% else %}
+      <p style="color:var(--gray-400);font-size:.83rem">Aucun paiement enregistré</p>
+      {% endfor %}
+    </div>
+    <div style="border-top:1px solid var(--gray-100);padding-top:1rem">
+      <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:.4rem">
+        <span style="color:var(--gray-500)">Total payé</span>
+        <strong style="color:#10B981">
+          {{ "{:,}".format(commande.montant_paye).replace(",", " ") }} FCFA
+        </strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.88rem">
+        <span style="color:var(--gray-500)">Reste à payer</span>
+        <strong style="color:{% if commande.montant_restant > 0 %}#EF4444{% else %}#10B981{% endif %}">
+          {{ "{:,}".format(commande.montant_restant).replace(",", " ") }} FCFA
+        </strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Caution -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-shield-halved" style="color:var(--primary);margin-right:.5rem"></i>Caution
+      </div>
+    </div>
+    {% if caution %}
+    <div style="display:flex;flex-direction:column;gap:.75rem;font-size:.88rem">
+      <div style="display:flex;justify-content:space-between;padding:.6rem 0;
+           border-bottom:1px solid var(--gray-100)">
+        <span style="color:var(--gray-500)">Versée</span>
+        <strong>{{ "{:,}".format(caution.montant_verse).replace(",", " ") }} FCFA</strong>
+      </div>
+      {% if caution.montant_deduction > 0 %}
+      <div style="display:flex;justify-content:space-between;padding:.6rem 0;
+           border-bottom:1px solid var(--gray-100)">
+        <span style="color:var(--gray-500)">Déduction casse</span>
+        <strong style="color:#EF4444">
+          -{{ "{:,}".format(caution.montant_deduction).replace(",", " ") }} FCFA
+        </strong>
+      </div>
+      {% endif %}
+      <div style="display:flex;justify-content:space-between;padding:.6rem 0">
+        <span style="color:var(--gray-500)">Statut</span>
+        <span class="badge {{ 'badge-success' if caution.statut == 'rendue' else 'badge-warning' }}">
+          {{ caution.statut|replace('_',' ')|title }}
+        </span>
+      </div>
+    </div>
+    {% else %}
+    <p style="color:var(--gray-400);font-size:.83rem">Aucune caution enregistrée</p>
+    {% endif %}
+    {% if commande.notes %}
+    <div style="margin-top:1rem;background:var(--gray-50);border-radius:8px;
+         padding:.75rem;font-size:.82rem;color:var(--gray-600)">
+      <strong>Notes :</strong> {{ commande.notes }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Modal paiement -->
+<div id="modalPaiement" style="display:none;position:fixed;inset:0;
+     background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center">
+  <div style="background:white;border-radius:16px;padding:2rem;
+       width:100%;max-width:400px;box-shadow:0 25px 60px rgba(0,0,0,0.2)">
+    <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;
+        font-weight:700;margin-bottom:1.5rem">Enregistrer un paiement</h3>
+    <form method="POST" action="{{ url_for('commandes.ajouter_paiement', id=commande.id) }}">
+      <div class="form-group">
+        <label class="form-label">Montant (FCFA)</label>
+        <input type="number" name="montant" class="form-control"
+               value="{{ commande.montant_restant }}" min="1" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mode de paiement</label>
+        <select name="type_paiement" class="form-control">
+          <option value="especes">💵 Espèces</option>
+          <option value="mobile_money">📱 Mobile Money</option>
+          <option value="virement">🏦 Virement</option>
+          <option value="cheque">📝 Chèque</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <input type="text" name="notes" class="form-control" placeholder="Référence, remarque...">
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-check"></i> Valider
+        </button>
+        <button type="button" class="btn btn-outline"
+                onclick="document.getElementById('modalPaiement').style.display='none'">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

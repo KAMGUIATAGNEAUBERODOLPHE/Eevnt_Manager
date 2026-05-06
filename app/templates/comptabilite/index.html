@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+{% block title %}Comptabilité{% endblock %}
+{% block page_title %}Comptabilité{% endblock %}
+{% block extra_css %}
+<style>
+  .resultat-card {
+    border-radius:var(--radius);padding:2rem;
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;
+  }
+  .resultat-card.benefice {
+    background:linear-gradient(135deg,#ECFDF5,#D1FAE5);
+    border:2px solid #10B981;
+  }
+  .resultat-card.perte {
+    background:linear-gradient(135deg,#FEF2F2,#FEE2E2);
+    border:2px solid #EF4444;
+  }
+  .resultat-card.neutre {
+    background:linear-gradient(135deg,#F9FAFB,#F3F4F6);
+    border:2px solid var(--gray-300);
+  }
+  .resultat-montant {
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:2.5rem;font-weight:800;line-height:1;
+  }
+  .cat-icon {
+    width:32px;height:32px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.8rem;flex-shrink:0;
+  }
+</style>
+{% endblock %}
+{% block content %}
+
+<!-- Filtre mois/année -->
+<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">
+  <form method="GET" style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+    <select name="mois" class="form-control" style="width:130px" onchange="this.form.submit()">
+      {% for m, nom in mois_liste %}
+      <option value="{{ m }}" {% if m==mois %}selected{% endif %}>{{ nom }}</option>
+      {% endfor %}
+    </select>
+    <select name="annee" class="form-control" style="width:100px" onchange="this.form.submit()">
+      {% for a in annees_liste %}
+      <option value="{{ a }}" {% if a==annee %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline">
+      <i class="fas fa-filter"></i> Filtrer
+    </button>
+  </form>
+  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;font-weight:700;color:var(--gray-700)">
+    {{ mois_nom }} {{ annee }}
+  </div>
+</div>
+
+<!-- Résultat principal -->
+<div class="resultat-card {{ 'benefice' if resultat > 0 else 'perte' if resultat < 0 else 'neutre' }}">
+  <div>
+    <div style="font-size:.85rem;font-weight:600;
+         color:{{ '#065F46' if resultat > 0 else '#991B1B' if resultat < 0 else 'var(--gray-600)' }};
+         margin-bottom:.5rem;text-transform:uppercase;letter-spacing:1px">
+      <i class="fas fa-{{ 'arrow-trend-up' if resultat > 0 else 'arrow-trend-down' if resultat < 0 else 'minus' }}"></i>
+      {{ 'Bénéfice' if resultat > 0 else 'Perte' if resultat < 0 else 'Équilibre' }} — {{ mois_nom }} {{ annee }}
+    </div>
+    <div class="resultat-montant"
+         style="color:{{ '#10B981' if resultat > 0 else '#EF4444' if resultat < 0 else 'var(--gray-700)' }}">
+      {{ "{:,}".format(resultat|abs).replace(",", " ") }} FCFA
+    </div>
+    <div style="font-size:.82rem;margin-top:.5rem;
+         color:{{ '#065F46' if resultat > 0 else '#991B1B' if resultat < 0 else 'var(--gray-500)' }}">
+      Taux de rentabilité : {{ taux_rentabilite }}%
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div style="font-size:3rem">
+      {{ '🎉' if resultat > 0 else '⚠️' if resultat < 0 else '➖' }}
+    </div>
+    <div style="font-size:.78rem;color:var(--gray-500);margin-top:.25rem">
+      Recettes - Dépenses
+    </div>
+  </div>
+</div>
+
+<!-- KPI -->
+<div class="kpi-grid" style="margin-bottom:1rem">
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon" style="background:#ECFDF5;color:#10B981">
+        <i class="fas fa-arrow-down"></i>
+      </div>
+    </div>
+    <div class="kpi-value" style="color:#10B981">
+      {{ "{:,}".format(recettes_clients).replace(",", " ") }}
+    </div>
+    <div class="kpi-label">Recettes clients (FCFA)</div>
+    <div class="kpi-sub">Paiements reçus ce mois</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon" style="background:#FEF2F2;color:#EF4444">
+        <i class="fas fa-arrow-up"></i>
+      </div>
+    </div>
+    <div class="kpi-value" style="color:#EF4444">
+      {{ "{:,}".format(depenses_manuelles).replace(",", " ") }}
+    </div>
+    <div class="kpi-label">Dépenses (FCFA)</div>
+    <div class="kpi-sub">Charges enregistrées</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon" style="background:#FFF7ED;color:#F97316">
+        <i class="fas fa-handshake"></i>
+      </div>
+    </div>
+    <div class="kpi-value" style="color:#F97316">
+      {{ "{:,}".format(depenses_partenaires).replace(",", " ") }}
+    </div>
+    <div class="kpi-label">Payé partenaires (FCFA)</div>
+    <div class="kpi-sub">Matériel emprunté</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <div class="kpi-icon" style="background:#EEF2FF;color:#4F46E5">
+        <i class="fas fa-scale-balanced"></i>
+      </div>
+    </div>
+    <div class="kpi-value" style="color:#4F46E5">
+      {{ "{:,}".format(total_depenses).replace(",", " ") }}
+    </div>
+    <div class="kpi-label">Total dépenses (FCFA)</div>
+    <div class="kpi-sub">Partenaires + charges</div>
+  </div>
+</div>
+
+<!-- Graphiques -->
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1rem">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Recettes vs Dépenses</div>
+      <div class="card-subtitle">Évolution sur les derniers mois</div>
+    </div>
+    <canvas id="chartEvo" style="max-height:250px"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Dépenses par catégorie</div>
+      <div class="card-subtitle">{{ mois_nom }} {{ annee }}</div>
+    </div>
+    {% if cat_labels != '[]' %}
+    <canvas id="chartCat" style="max-height:250px"></canvas>
+    {% else %}
+    <div style="text-align:center;padding:3rem;color:var(--gray-400)">
+      <i class="fas fa-chart-pie" style="font-size:2rem;display:block;margin-bottom:.5rem"></i>
+      Aucune dépense ce mois
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Ajouter dépense + liste -->
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:1rem">
+
+  <!-- Formulaire -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1.25rem">
+      <i class="fas fa-plus" style="color:var(--primary);margin-right:.5rem"></i>
+      Ajouter une dépense
+    </div>
+    <form method="POST" action="{{ url_for('comptabilite.ajouter_depense') }}">
+      <input type="hidden" name="mois_filtre" value="{{ mois }}">
+      <input type="hidden" name="annee_filtre" value="{{ annee }}">
+      <div class="form-group">
+        <label class="form-label">Catégorie <span class="req">*</span></label>
+        <select name="categorie" class="form-control" required>
+          <option value="">-- Choisir --</option>
+          <option value="salaire">👷 Salaires</option>
+          <option value="loyer">🏠 Loyer / Local</option>
+          <option value="carburant">⛽ Carburant</option>
+          <option value="achat_materiel">📦 Achat matériel</option>
+          <option value="maintenance">🔧 Maintenance</option>
+          <option value="communication">📱 Communication</option>
+          <option value="alimentation">🍽 Alimentation</option>
+          <option value="transport">🚗 Transport</option>
+          <option value="taxe">🏛️ Taxes / Impôts</option>
+          <option value="autre">📋 Autre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description <span class="req">*</span></label>
+        <input type="text" name="description" class="form-control"
+               placeholder="Ex: Salaire de Jean, Loyer janvier..." required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Montant (FCFA) <span class="req">*</span></label>
+        <input type="number" name="montant" class="form-control"
+               placeholder="Ex: 50000" min="1" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date <span class="req">*</span></label>
+        <input type="date" name="date_depense" class="form-control"
+               value="{{ annee }}-{{ '%02d'|format(mois) }}-01" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">
+        <i class="fas fa-check"></i> Enregistrer la dépense
+      </button>
+    </form>
+  </div>
+
+  <!-- Liste dépenses -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Dépenses de {{ mois_nom }} {{ annee }}</div>
+      <div style="font-size:.82rem;color:var(--gray-500)">
+        Total : <strong style="color:#EF4444">
+          {{ "{:,}".format(depenses_manuelles).replace(",", " ") }} FCFA
+        </strong>
+      </div>
+    </div>
+
+    {% if depenses_par_cat %}
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
+      {% set cat_icons = {
+        'salaire':'👷','loyer':'🏠','carburant':'⛽',
+        'achat_materiel':'📦','maintenance':'🔧',
+        'communication':'📱','alimentation':'🍽️',
+        'transport':'🚗','taxe':'🏛️','autre':'📋'
+      } %}
+      {% for cat in depenses_par_cat %}
+      <div style="background:var(--gray-50);border:1px solid var(--gray-200);
+           border-radius:8px;padding:.5rem .85rem;font-size:.78rem">
+        {{ cat_icons.get(cat.categorie, '📋') }}
+        {{ cat.categorie.replace('_',' ')|title }} :
+        <strong>{{ "{:,}".format(cat.total|int).replace(",", " ") }} FCFA</strong>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Catégorie</th><th>Description</th><th>Montant</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for d in depenses %}
+          <tr>
+            <td style="font-size:.8rem;color:var(--gray-500);white-space:nowrap">
+              {{ d.date_depense.strftime('%d/%m/%Y') if d.date_depense else '—' }}
+            </td>
+            <td>
+              <span class="badge badge-gray" style="font-size:.72rem">
+                {{ d.categorie.replace('_',' ')|title }}
+              </span>
+            </td>
+            <td style="font-size:.83rem">{{ d.description }}</td>
+            <td>
+              <strong style="color:#EF4444">
+                {{ "{:,}".format(d.montant).replace(",", " ") }} FCFA
+              </strong>
+            </td>
+            <td>
+              {% if current_user.est_patron or current_user.est_gestionnaire %}
+              <form method="POST"
+                    action="{{ url_for('comptabilite.supprimer_depense', id=d.id) }}"
+                    onsubmit="return confirm('Supprimer cette dépense ?')">
+                <button type="submit" class="btn btn-outline btn-sm btn-icon"
+                        style="color:#EF4444">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" style="text-align:center;padding:2rem;color:var(--gray-400)">
+              <i class="fas fa-receipt" style="font-size:1.5rem;display:block;margin-bottom:.5rem"></i>
+              Aucune dépense enregistrée ce mois
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const evoLabels = {{ evo_labels|safe }};
+const evoRec = {{ evo_rec_values|safe }};
+const evoDep = {{ evo_dep_values|safe }};
+const catLabels = {{ cat_labels|safe }};
+const catValues = {{ cat_values|safe }};
+const COLORS = ['#4F46E5','#EF4444','#F59E0B','#10B981','#8B5CF6','#3B82F6','#F97316','#EC4899','#06B6D4','#84CC16'];
+Chart.defaults.font.family = 'Inter';
+Chart.defaults.color = '#6B7280';
+const grid = { color:'rgba(0,0,0,0.04)', drawBorder:false };
+function fmt(v) {
+  if(v>=1000000) return (v/1000000).toFixed(1)+'M';
+  if(v>=1000) return (v/1000).toFixed(0)+'k';
+  return v;
+}
+if(evoLabels.length > 0) {
+  new Chart(document.getElementById('chartEvo'), {
+    type:'bar',
+    data:{
+      labels:evoLabels,
+      datasets:[
+        { label:'Recettes', data:evoRec, backgroundColor:'rgba(16,185,129,0.8)',
+          borderRadius:6, borderSkipped:false },
+        { label:'Dépenses', data:evoDep, backgroundColor:'rgba(239,68,68,0.8)',
+          borderRadius:6, borderSkipped:false }
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{ legend:{ position:'top', labels:{ font:{ size:11 } } },
+        tooltip:{ callbacks:{ label: ctx => ctx.dataset.label+': '+fmt(ctx.raw)+' FCFA' } }
+      },
+      scales:{
+        x:{ grid:grid },
+        y:{ grid:grid, ticks:{ callback: v => fmt(v) } }
+      }
+    }
+  });
+}
+const catCanvas = document.getElementById('chartCat');
+if(catCanvas && catLabels.length > 0) {
+  new Chart(catCanvas, {
+    type:'doughnut',
+    data:{
+      labels:catLabels,
+      datasets:[{ data:catValues, backgroundColor:COLORS,
+        borderWidth:2, borderColor:'#fff', hoverOffset:6 }]
+    },
+    options:{
+      responsive:true, cutout:'55%',
+      plugins:{
+        legend:{ position:'bottom', labels:{ font:{ size:10 }, padding:8, boxWidth:10 } },
+        tooltip:{ callbacks:{ label: ctx => ctx.label+': '+fmt(ctx.raw)+' FCFA' } }
+      }
+    }
+  });
+}
+</script>
+{% endblock %}

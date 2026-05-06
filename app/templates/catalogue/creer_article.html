@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Nouvel article{% endblock %}
+{% block page_title %}Nouvel article{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Nouvel article</h1>
+    <p>Ajoutez un article à votre catalogue</p>
+  </div>
+  <a href="{{ url_for('catalogue.index') }}" class="btn btn-outline">
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+</div>
+<div class="card" style="max-width:600px">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group span2">
+        <label class="form-label">Catégorie <span class="req">*</span></label>
+        <select name="categorie_id" class="form-control" required>
+          <option value="">-- Sélectionner --</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}">{{ cat.nom }}</option>
+          {% endfor %}
+        </select>
+        {% if not categories %}
+        <div style="margin-top:.5rem;font-size:.78rem;color:#F59E0B">
+          <i class="fas fa-triangle-exclamation"></i>
+          Aucune catégorie. <a href="{{ url_for('catalogue.creer_categorie') }}" style="color:var(--primary)">Créez-en une d'abord</a>
+        </div>
+        {% endif %}
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Nom de l'article <span class="req">*</span></label>
+        <input type="text" name="nom" class="form-control"
+               placeholder="Ex: Chaise Tiffany, Housse de chaise, Nappe ronde..." required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prix de location (FCFA/j) <span class="req">*</span></label>
+        <input type="number" name="prix_location" class="form-control"
+               placeholder="Ex: 500" min="0" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Caution unitaire (FCFA)</label>
+        <input type="number" name="prix_caution" class="form-control"
+               placeholder="Ex: 1000" min="0" value="0">
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control"
+                  placeholder="Description de l'article..."></textarea>
+      </div>
+    </div>
+    <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;
+         padding:.85rem 1rem;margin:1rem 0;font-size:.82rem;color:#1E40AF">
+      <i class="fas fa-info-circle"></i>
+      Après avoir créé l'article, vous pourrez ajouter des variantes
+      (couleurs, tailles, matières, états) et définir les stocks.
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1rem">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-check"></i> Créer l'article
+      </button>
+      <a href="{{ url_for('catalogue.index') }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

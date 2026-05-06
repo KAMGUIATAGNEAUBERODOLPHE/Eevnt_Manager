@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ entreprise.nom_entreprise }} — Super Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root{--primary:#7C3AED;--radius:12px;--radius-sm:8px;
+    --gray-50:#F9FAFB;--gray-100:#F3F4F6;--gray-200:#E5E7EB;
+    --gray-300:#D1D5DB;--gray-500:#6B7280;--gray-700:#374151;--gray-900:#111827;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:#F9FAFB;color:#111827;min-height:100vh}
+  .topbar{background:#7C3AED;color:white;padding:1rem 2rem;
+    display:flex;align-items:center;justify-content:space-between}
+  .topbar-logo{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;font-weight:800}
+  .main{padding:1.5rem 2rem;max-width:1200px;margin:0 auto}
+  .back-btn{display:inline-flex;align-items:center;gap:.5rem;
+    color:white;text-decoration:none;font-size:.85rem;opacity:.85}
+  .back-btn:hover{opacity:1}
+  .card{background:white;border:1px solid #E5E7EB;border-radius:var(--radius);
+    padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+  .card-title{font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:.95rem;font-weight:700;margin-bottom:1.25rem;color:#111827}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .info-row{display:flex;justify-content:space-between;align-items:center;
+    padding:.6rem 0;border-bottom:1px solid #F3F4F6;font-size:.85rem}
+  .info-row:last-child{border-bottom:none}
+  .info-label{color:#6B7280}
+  .badge{display:inline-flex;padding:.2rem .65rem;border-radius:20px;
+    font-size:.72rem;font-weight:600}
+  .badge-success{background:#ECFDF5;color:#065F46}
+  .badge-danger{background:#FEF2F2;color:#991B1B}
+  .badge-warning{background:#FFFBEB;color:#92400E}
+  .badge-gray{background:#F3F4F6;color:#374151}
+  .badge-primary{background:#F5F3FF;color:#6D28D9}
+  .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.1rem;
+    border-radius:var(--radius-sm);font-size:.83rem;font-weight:600;
+    cursor:pointer;transition:all .2s;border:none;text-decoration:none}
+  .btn-primary{background:#7C3AED;color:white}
+  .btn-primary:hover{background:#6D28D9}
+  .btn-success{background:#10B981;color:white}
+  .btn-danger{background:#EF4444;color:white}
+  .btn-outline{background:transparent;color:#374151;border:1px solid #D1D5DB}
+  .btn-outline:hover{background:#F3F4F6}
+  .btn-sm{padding:.4rem .8rem;font-size:.75rem}
+  .form-group{margin-bottom:1rem}
+  .form-label{display:block;font-size:.78rem;font-weight:600;
+    color:#374151;margin-bottom:.4rem}
+  .form-control{width:100%;padding:.65rem .9rem;border:1px solid #D1D5DB;
+    border-radius:var(--radius-sm);font-size:.85rem;outline:none;
+    font-family:'Inter',sans-serif;transition:border-color .2s}
+  .form-control:focus{border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,0.1)}
+  table{width:100%;border-collapse:collapse;font-size:.83rem}
+  thead tr{background:#F9FAFB}
+  th{padding:.75rem 1rem;text-align:left;font-size:.72rem;font-weight:600;
+    color:#6B7280;text-transform:uppercase;border-bottom:1px solid #E5E7EB}
+  td{padding:.85rem 1rem;border-bottom:1px solid #F3F4F6}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);
+    z-index:200;align-items:center;justify-content:center}
+  .modal-box{background:white;border-radius:16px;padding:2rem;
+    width:100%;max-width:420px;box-shadow:0 25px 60px rgba(0,0,0,0.2)}
+  .modal-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;
+    font-weight:700;margin-bottom:1.5rem}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:1.5rem">
+    <a href="{{ url_for('super_admin.index') }}" class="back-btn">
+      <i class="fas fa-arrow-left"></i> Retour
+    </a>
+    <div class="topbar-logo">{{ entreprise.nom_entreprise }}</div>
+  </div>
+  <a href="{{ url_for('super_admin.logout') }}"
+     style="color:white;text-decoration:none;font-size:.82rem;opacity:.8">
+    <i class="fas fa-sign-out-alt"></i> Déconnexion
+  </a>
+</div>
+
+<div class="main">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div style="padding:.85rem 1rem;border-radius:var(--radius-sm);margin-bottom:1rem;
+         display:flex;align-items:center;gap:.6rem;font-size:.83rem;
+         background:{% if category=='success' %}#ECFDF5{% else %}#FEF2F2{% endif %};
+         color:{% if category=='success' %}#065F46{% else %}#991B1B{% endif %};
+         border:1px solid {% if category=='success' %}#A7F3D0{% else %}#FECACA{% endif %}">
+      <i class="fas fa-{% if category=='success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+      {{ message }}
+    </div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="grid-2">
+    <!-- Infos entreprise -->
+    <div class="card">
+      <div class="card-title"><i class="fas fa-building" style="color:#7C3AED;margin-right:.5rem"></i>Informations</div>
+      <div class="info-row">
+        <span class="info-label">Entreprise</span>
+        <strong>{{ entreprise.nom_entreprise }}</strong>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Patron</span>
+        <span>{{ entreprise.nom_patron }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Email</span>
+        <span>{{ entreprise.email }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Téléphone</span>
+        <span>{{ entreprise.telephone }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Ville</span>
+        <span>{{ entreprise.ville or '—' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">IFU</span>
+        <span>{{ entreprise.numero_ifu or '—' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Date naissance patron</span>
+        <span>{{ entreprise.date_naissance_patron.strftime('%d/%m/%Y') if entreprise.date_naissance_patron else '—' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Inscription</span>
+        <span>{{ entreprise.date_inscription.strftime('%d/%m/%Y') if entreprise.date_inscription else '—' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Statut</span>
+        <span class="badge {{ 'badge-success' if entreprise.actif else 'badge-danger' }}">
+          {{ 'Actif' if entreprise.actif else 'Suspendu' }}
+        </span>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;flex-wrap:wrap">
+        <form method="POST" action="{{ url_for('super_admin.toggle_entreprise', id=entreprise.id) }}">
+          <button type="submit" class="btn {{ 'btn-danger' if entreprise.actif else 'btn-success' }}">
+            <i class="fas fa-{{ 'ban' if entreprise.actif else 'check' }}"></i>
+            {{ 'Suspendre' if entreprise.actif else 'Réactiver' }}
+          </button>
+        </form>
+        <button type="button" class="btn btn-outline"
+                onclick="document.getElementById('modalResetMdp').style.display='flex'">
+          <i class="fas fa-key"></i> Reset mot de passe
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <div class="card-title"><i class="fas fa-chart-bar" style="color:#7C3AED;margin-right:.5rem"></i>Statistiques</div>
+        <div class="info-row">
+          <span class="info-label">Commandes totales</span>
+          <strong>{{ stats.nb_commandes }}</strong>
+        </div>
+        <div class="info-row">
+          <span class="info-label">CA total</span>
+          <strong style="color:#7C3AED">
+            {{ "{:,}".format(stats.ca_total|int).replace(",", " ") }} FCFA
+          </strong>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Utilisateurs</span>
+          <span class="badge badge-gray">{{ utilisateurs|length }}</span>
+        </div>
+      </div>
+
+      <!-- Abonnement -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+          <div class="card-title" style="margin-bottom:0">
+            <i class="fas fa-calendar-check" style="color:#7C3AED;margin-right:.5rem"></i>Abonnement
+          </div>
+          <button type="button" class="btn btn-primary btn-sm"
+                  onclick="document.getElementById('modalAbo').style.display='flex'">
+            <i class="fas fa-plus"></i> Renouveler
+          </button>
+        </div>
+        {% if abonnements %}
+        {% set abo = abonnements[0] %}
+        <div class="info-row">
+          <span class="info-label">Statut</span>
+          <span class="badge {{ 'badge-success' if abo.statut == 'actif' else 'badge-danger' }}">
+            {{ abo.statut|title }}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Début</span>
+          <span>{{ abo.date_debut.strftime('%d/%m/%Y') if abo.date_debut else '—' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Expiration</span>
+          <strong style="color:{{ '#EF4444' if abo.statut == 'expire' else '#111827' }}">
+            {{ abo.date_fin.strftime('%d/%m/%Y') if abo.date_fin else '—' }}
+          </strong>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Montant</span>
+          <strong>{{ "{:,}".format(abo.montant).replace(",", " ") }} FCFA</strong>
+        </div>
+        {% else %}
+        <p style="color:#9CA3AF;font-size:.83rem">Aucun abonnement.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Utilisateurs -->
+  <div class="card">
+    <div class="card-title">
+      <i class="fas fa-users" style="color:#7C3AED;margin-right:.5rem"></i>
+      Utilisateurs ({{ utilisateurs|length }})
+    </div>
+    <table>
+      <thead>
+        <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        {% for u in utilisateurs %}
+        <tr>
+          <td><strong>{{ u.prenom }} {{ u.nom }}</strong></td>
+          <td style="font-size:.82rem;color:#6B7280">{{ u.email }}</td>
+          <td>
+            <span class="badge {{ 'badge-primary' if u.role=='patron' else 'badge-gray' }}">
+              {{ u.role|title }}
+            </span>
+          </td>
+          <td>
+            <span class="badge {{ 'badge-success' if u.actif else 'badge-danger' }}">
+              {{ 'Actif' if u.actif else 'Inactif' }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal renouvellement -->
+<div id="modalAbo" class="modal">
+  <div class="modal-box">
+    <div class="modal-title">Renouveler l'abonnement</div>
+    <form method="POST" action="{{ url_for('super_admin.renouveler_abonnement', id=entreprise.id) }}">
+      <div class="form-group">
+        <label class="form-label">Date de début</label>
+        <input type="date" name="date_debut" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date de fin</label>
+        <input type="date" name="date_fin" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Montant (FCFA)</label>
+        <input type="number" name="montant" class="form-control" value="100000" min="0">
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-check"></i> Renouveler
+        </button>
+        <button type="button" class="btn btn-outline"
+                onclick="document.getElementById('modalAbo').style.display='none'">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal reset mdp -->
+<div id="modalResetMdp" class="modal">
+  <div class="modal-box">
+    <div class="modal-title">Réinitialiser le mot de passe patron</div>
+    <p style="font-size:.83rem;color:#6B7280;margin-bottom:1.25rem">
+      Cette action va réinitialiser le mot de passe du compte patron de
+      <strong>{{ entreprise.nom_entreprise }}</strong>.
+    </p>
+    <form method="POST" action="{{ url_for('super_admin.reset_mdp_patron', id=entreprise.id) }}">
+      <div class="form-group">
+        <label class="form-label">Nouveau mot de passe</label>
+        <input type="password" name="nouveau_mot_de_passe" class="form-control"
+               minlength="8" required>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem">
+        <button type="submit" class="btn btn-danger">
+          <i class="fas fa-key"></i> Réinitialiser
+        </button>
+        <button type="button" class="btn btn-outline"
+                onclick="document.getElementById('modalResetMdp').style.display='none'">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>

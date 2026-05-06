@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Nouveau partenaire{% endblock %}
+{% block page_title %}Nouveau partenaire{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Nouveau partenaire</h1>
+    <p>Enregistrez une entreprise partenaire</p>
+  </div>
+  <a href="{{ url_for('partenaires.index') }}" class="btn btn-outline">
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+</div>
+<div class="card" style="max-width:600px">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group span2">
+        <label class="form-label">Nom de l'entreprise <span class="req">*</span></label>
+        <input type="text" name="nom_entreprise" class="form-control"
+               placeholder="Ex: Location Events Douala" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nom du contact</label>
+        <input type="text" name="nom_contact" class="form-control"
+               placeholder="Ex: Jean KAMGA">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Téléphone <span class="req">*</span></label>
+        <input type="tel" name="telephone" class="form-control"
+               placeholder="+237 6XX XXX XXX" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control"
+               placeholder="contact@partenaire.cm">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Adresse</label>
+        <input type="text" name="adresse" class="form-control"
+               placeholder="Quartier, ville...">
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control"
+                  placeholder="Conditions, remarques..."></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-check"></i> Enregistrer
+      </button>
+      <a href="{{ url_for('partenaires.index') }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

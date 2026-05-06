@@ -1,0 +1,345 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle commande{% endblock %}
+{% block page_title %}Nouvelle commande{% endblock %}
+{% block extra_css %}
+<style>
+  .ligne-article {
+    background:var(--gray-50);border:1px solid var(--gray-200);
+    border-radius:10px;padding:1rem;margin-bottom:.75rem;position:relative;
+  }
+  .btn-remove-ligne {
+    position:absolute;top:.75rem;right:.75rem;
+    background:none;border:none;color:var(--danger);cursor:pointer;font-size:.9rem;
+  }
+  .total-box {
+    background:linear-gradient(135deg,#EEF2FF,#F5F3FF);
+    border:2px solid var(--primary);border-radius:12px;
+    padding:1.25rem;margin-top:1rem;
+  }
+  .total-line {
+    display:flex;justify-content:space-between;
+    font-size:.88rem;padding:.4rem 0;
+    border-bottom:1px solid rgba(79,70,229,0.1);
+  }
+  .total-line.grand-total {
+    font-size:1.2rem;font-weight:800;color:var(--primary);
+    border-bottom:none;padding-top:.75rem;margin-top:.25rem;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Nouvelle commande</h1>
+    <p>Créez une commande de location</p>
+  </div>
+  <a href="{{ url_for('commandes.index') }}" class="btn btn-outline">
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+</div>
+
+<form method="POST" id="commandeForm">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+
+    <!-- Infos client & événement -->
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-user" style="color:var(--primary);margin-right:.5rem"></i>Client</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Client <span class="req">*</span></label>
+          <select name="client_id" class="form-control" required>
+            <option value="">-- Sélectionner --</option>
+            {% for cl in clients %}
+            <option value="{{ cl.id }}" {% if client_id_pre and cl.id|string == client_id_pre %}selected{% endif %}>
+              {{ cl.prenom }} {{ cl.nom }} — {{ cl.telephone }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Date début <span class="req">*</span></label>
+            <input type="date" name="date_debut" class="form-control"
+                   required onchange="calcJours()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date fin <span class="req">*</span></label>
+            <input type="date" name="date_fin" class="form-control"
+                   required onchange="calcJours()">
+          </div>
+        </div>
+        <div style="background:var(--primary-bg);border-radius:8px;padding:.75rem;
+             font-size:.85rem;color:var(--primary);font-weight:600" id="nbJoursDisplay">
+          <i class="fas fa-calendar"></i> Durée : 1 jour
+        </div>
+        <div class="form-group" style="margin-top:1rem">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" class="form-control" rows="2"
+                    placeholder="Instructions particulières..."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-calendar-star" style="color:var(--primary);margin-right:.5rem"></i>Événement</div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Type d'événement</label>
+            <select name="type_evenement" class="form-control">
+              <option value="">-- Sélectionner --</option>
+              {% for t in ['Mariage','Baptême','Anniversaire','Deuil / Funérailles',
+                           'Conférence','Fête de famille','Soirée d\'entreprise',
+                           'Remise de diplôme','Fiançailles','Autre'] %}
+              <option>{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date de l'événement</label>
+            <input type="date" name="date_evenement" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Heure de début</label>
+            <input type="time" name="heure_debut" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nombre d'invités</label>
+            <input type="number" name="nombre_invites" class="form-control"
+                   placeholder="Ex: 150" min="0">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Lieu</label>
+            <input type="text" name="lieu_evenement" class="form-control"
+                   placeholder="Ex: Salle des fêtes de Bastos">
+          </div>
+          <div class="form-group span2">
+            <label class="form-label">Ville</label>
+            <select name="ville_evenement" class="form-control">
+              <option value="">-- Sélectionner --</option>
+              {% for v in ['Yaoundé','Douala','Bafoussam','Garoua','Maroua',
+                           'Bamenda','Ngaoundéré','Bertoua','Ebolowa','Buea','Autre'] %}
+              <option>{{ v }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Articles -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fas fa-boxes-stacked" style="color:var(--primary);margin-right:.5rem"></i>
+          Matériel à louer
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="ajouterLigne()">
+          <i class="fas fa-plus"></i> Ajouter
+        </button>
+      </div>
+
+      <div id="lignesContainer">
+        <div class="ligne-article" id="ligne-0">
+          <button type="button" class="btn-remove-ligne" onclick="supprimerLigne(0)">
+            <i class="fas fa-times"></i>
+          </button>
+          <div class="form-grid">
+            <div class="form-group span2">
+              <label class="form-label">Article</label>
+              <select class="form-control article-select" onchange="chargerVariantes(this, 0)">
+                <option value="">-- Choisir un article --</option>
+                {% for a in articles %}
+                <option value="{{ a.id }}">{{ a.categorie_nom }} — {{ a.nom }} ({{ "{:,}".format(a.prix_location).replace(",", " ") }} FCFA/j)</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group span2">
+              <label class="form-label">Variante</label>
+              <select class="form-control variante-select" name="variante_id[]"
+                      onchange="majPrix(this, 0)">
+                <option value="">-- Choisir d'abord l'article --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quantité</label>
+              <input type="number" name="quantite[]" class="form-control qte-input"
+                     min="1" value="1" oninput="calcTotal()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Prix unit. (FCFA/j)</label>
+              <input type="number" name="prix_unitaire[]" class="form-control pu-input"
+                     min="0" value="0" oninput="calcTotal()">
+            </div>
+          </div>
+          <div style="font-size:.8rem;color:var(--gray-500)" id="stock-info-0"></div>
+        </div>
+      </div>
+
+      <!-- Total -->
+      <div class="total-box">
+        <div class="total-line">
+          <span>Sous-total</span>
+          <span id="sousTotal">0 FCFA</span>
+        </div>
+        <div class="total-line">
+          <span>Durée</span>
+          <span id="dureeDisplay">1 jour</span>
+        </div>
+        <div class="total-line grand-total">
+          <span>TOTAL</span>
+          <span id="grandTotal">0 FCFA</span>
+        </div>
+        <div id="acompteSection" style="display:none;margin-top:1rem;
+             padding-top:1rem;border-top:1px solid rgba(79,70,229,0.2)">
+          <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;
+               padding:.75rem;font-size:.82rem;color:#991B1B;margin-bottom:.75rem">
+            <i class="fas fa-info-circle"></i>
+            Commande &gt; 300 000 FCFA — Paiement en 2 fois possible.
+          </div>
+          <div class="form-group">
+            <label class="form-label">Acompte versé (FCFA)</label>
+            <input type="number" name="acompte" id="acompteInput"
+                   class="form-control" min="0" placeholder="Montant de l'acompte"
+                   oninput="calcRestant()">
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;
+               font-weight:600;color:#EF4444">
+            <span>Reste à payer</span>
+            <span id="resteAPayer">0 FCFA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:1rem;justify-content:flex-end">
+    <a href="{{ url_for('commandes.index') }}" class="btn btn-outline">Annuler</a>
+    <button type="submit" class="btn btn-primary btn-lg">
+      <i class="fas fa-check"></i> Créer la commande
+    </button>
+  </div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+const VARIANTES = {{ variantes_par_article|tojson }};
+let ligneCount = 1;
+let nbJours = 1;
+
+function calcJours() {
+  const d1 = new Date(document.querySelector('[name=date_debut]').value);
+  const d2 = new Date(document.querySelector('[name=date_fin]').value);
+  if(d1 && d2 && d2 >= d1) {
+    nbJours = Math.max(1, Math.round((d2-d1)/(1000*60*60*24)) + 1);
+  } else { nbJours = 1; }
+  document.getElementById('nbJoursDisplay').innerHTML =
+    '<i class="fas fa-calendar"></i> Durée : ' + nbJours + ' jour(s)';
+  document.getElementById('dureeDisplay').textContent = nbJours + ' jour(s)';
+  calcTotal();
+}
+
+function chargerVariantes(sel, idx) {
+  const artId = sel.value;
+  const vSel = document.querySelector('#ligne-' + idx + ' .variante-select');
+  vSel.innerHTML = '<option value="">-- Choisir --</option>';
+  if(artId && VARIANTES[artId]) {
+    VARIANTES[artId].forEach(v => {
+      const label = [v.couleur, v.taille, v.matiere, v.etat]
+        .filter(Boolean).join(' / ');
+      const opt = document.createElement('option');
+      opt.value = v.id;
+      opt.dataset.prix = v.prix_location || 0;
+      opt.dataset.stock = v.quantite_disponible || 0;
+      opt.textContent = (label || 'Standard') + ' — Stock: ' + (v.quantite_disponible || 0);
+      vSel.appendChild(opt);
+    });
+  }
+}
+
+function majPrix(sel, idx) {
+  const opt = sel.options[sel.selectedIndex];
+  const puInput = document.querySelector('#ligne-' + idx + ' .pu-input');
+  const stockInfo = document.getElementById('stock-info-' + idx);
+  if(opt && opt.dataset.prix) puInput.value = opt.dataset.prix;
+  if(opt && opt.dataset.stock) {
+    stockInfo.textContent = '📦 Stock disponible : ' + opt.dataset.stock + ' unité(s)';
+    stockInfo.style.color = opt.dataset.stock > 0 ? '#10B981' : '#EF4444';
+  }
+  calcTotal();
+}
+
+function ajouterLigne() {
+  const idx = ligneCount++;
+  const div = document.createElement('div');
+  div.className = 'ligne-article';
+  div.id = 'ligne-' + idx;
+  div.innerHTML = `
+    <button type="button" class="btn-remove-ligne" onclick="supprimerLigne(${idx})">
+      <i class="fas fa-times"></i>
+    </button>
+    <div class="form-grid">
+      <div class="form-group span2">
+        <label class="form-label">Article</label>
+        <select class="form-control article-select" onchange="chargerVariantes(this, ${idx})">
+          <option value="">-- Choisir un article --</option>
+          ${Object.entries(VARIANTES).length > 0 ?
+            document.querySelector('.article-select').innerHTML : ''}
+        </select>
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Variante</label>
+        <select class="form-control variante-select" name="variante_id[]"
+                onchange="majPrix(this, ${idx})">
+          <option value="">-- Choisir d'abord l'article --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantité</label>
+        <input type="number" name="quantite[]" class="form-control qte-input"
+               min="1" value="1" oninput="calcTotal()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prix unit. (FCFA/j)</label>
+        <input type="number" name="prix_unitaire[]" class="form-control pu-input"
+               min="0" value="0" oninput="calcTotal()">
+      </div>
+    </div>
+    <div style="font-size:.8rem;color:var(--gray-500)" id="stock-info-${idx}"></div>`;
+  document.getElementById('lignesContainer').appendChild(div);
+}
+
+function supprimerLigne(idx) {
+  const el = document.getElementById('ligne-' + idx);
+  if(el) { el.remove(); calcTotal(); }
+}
+
+function calcTotal() {
+  let sous = 0;
+  document.querySelectorAll('.qte-input').forEach((q, i) => {
+    const pu = document.querySelectorAll('.pu-input')[i];
+    if(q && pu) sous += (parseInt(q.value)||0) * (parseInt(pu.value)||0);
+  });
+  const total = sous * nbJours;
+  const fmt = v => new Intl.NumberFormat('fr-FR').format(v) + ' FCFA';
+  document.getElementById('sousTotal').textContent = fmt(sous) + '/j';
+  document.getElementById('grandTotal').textContent = fmt(total);
+  const acoSec = document.getElementById('acompteSection');
+  if(total > 300000) {
+    acoSec.style.display = 'block';
+    calcRestant();
+  } else { acoSec.style.display = 'none'; }
+}
+
+function calcRestant() {
+  const total = parseInt(document.getElementById('grandTotal')
+    .textContent.replace(/[^0-9]/g,'')) || 0;
+  const acompte = parseInt(document.getElementById('acompteInput').value) || 0;
+  const reste = Math.max(0, total - acompte);
+  document.getElementById('resteAPayer').textContent =
+    new Intl.NumberFormat('fr-FR').format(reste) + ' FCFA';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page {
+    size: A4;
+    margin: 1.5cm 1.5cm 2cm 1.5cm;
+    @bottom-center {
+      content: "Page " counter(page) " / " counter(pages);
+      font-size: 9pt; color: #6B7280;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DejaVu Sans', Arial, sans-serif;
+    font-size: 10pt; color: #111827; line-height: 1.5;
+  }
+
+  /* ── En-tête ── */
+  .header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 1.5cm;
+    padding-bottom: .8cm; border-bottom: 3px solid #4F46E5;
+  }
+  .company-name {
+    font-size: 20pt; font-weight: bold;
+    color: #4F46E5; margin-bottom: 3pt;
+  }
+  .company-info { font-size: 9pt; color: #6B7280; line-height: 1.8; }
+  .doc-info { text-align: right; }
+  .doc-type {
+    font-size: 16pt; font-weight: bold;
+    color: #111827; text-transform: uppercase;
+    letter-spacing: 2pt; margin-bottom: 6pt;
+  }
+  .doc-numero {
+    font-size: 11pt; color: #4F46E5;
+    font-weight: bold; margin-bottom: 4pt;
+  }
+  .doc-date { font-size: 9pt; color: #6B7280; }
+
+  /* ── Bandeau coloré ── */
+  .bandeau {
+    background: #4F46E5; color: white;
+    padding: .3cm .5cm; border-radius: 6pt;
+    font-size: 9pt; margin-bottom: 1cm;
+    display: flex; justify-content: space-between;
+  }
+
+  /* ── Parties ── */
+  .parties {
+    display: flex; gap: 1cm;
+    margin-bottom: 1cm;
+  }
+  .partie {
+    flex: 1; padding: .5cm;
+    background: #F9FAFB; border: 1px solid #E5E7EB;
+    border-radius: 8pt;
+  }
+  .partie-title {
+    font-size: 8pt; font-weight: bold;
+    color: #6B7280; text-transform: uppercase;
+    letter-spacing: 1pt; margin-bottom: 6pt;
+    padding-bottom: 4pt; border-bottom: 1px solid #E5E7EB;
+  }
+  .partie-name { font-size: 11pt; font-weight: bold; margin-bottom: 3pt; }
+  .partie-info { font-size: 9pt; color: #4B5563; line-height: 1.7; }
+
+  /* ── Événement ── */
+  .evenement-box {
+    background: #EEF2FF; border: 1px solid #C7D2FE;
+    border-radius: 8pt; padding: .4cm .6cm;
+    margin-bottom: 1cm; font-size: 9pt;
+  }
+  .evenement-title {
+    font-weight: bold; color: #4F46E5;
+    margin-bottom: 4pt; font-size: 10pt;
+  }
+  .evenement-grid {
+    display: flex; gap: 2cm; flex-wrap: wrap;
+  }
+  .evenement-item { color: #374151; }
+  .evenement-item span { color: #6B7280; }
+
+  /* ── Tableau articles ── */
+  .articles-title {
+    font-size: 10pt; font-weight: bold;
+    color: #111827; margin-bottom: .3cm;
+    padding-bottom: .2cm; border-bottom: 2px solid #4F46E5;
+  }
+  table {
+    width: 100%; border-collapse: collapse;
+    margin-bottom: .8cm; font-size: 9pt;
+  }
+  thead tr { background: #4F46E5; color: white; }
+  th {
+    padding: .25cm .4cm; text-align: left;
+    font-weight: bold; font-size: 8.5pt;
+  }
+  th:last-child, td:last-child { text-align: right; }
+  td { padding: .22cm .4cm; border-bottom: 1px solid #F3F4F6; }
+  tr:nth-child(even) td { background: #F9FAFB; }
+  tfoot tr { background: #EEF2FF; }
+  tfoot td { font-weight: bold; color: #4F46E5; border-top: 2px solid #4F46E5; }
+
+  /* ── Totaux ── */
+  .totaux {
+    display: flex; justify-content: flex-end;
+    margin-bottom: .8cm;
+  }
+  .totaux-box {
+    width: 8cm; border: 1px solid #E5E7EB;
+    border-radius: 8pt; overflow: hidden;
+  }
+  .totaux-ligne {
+    display: flex; justify-content: space-between;
+    padding: .25cm .5cm; font-size: 9pt;
+    border-bottom: 1px solid #F3F4F6;
+  }
+  .totaux-ligne:last-child { border-bottom: none; }
+  .totaux-ligne.grand-total {
+    background: #4F46E5; color: white;
+    font-weight: bold; font-size: 11pt;
+  }
+  .totaux-ligne .label { color: #6B7280; }
+  .totaux-ligne.grand-total .label { color: rgba(255,255,255,0.8); }
+
+  /* ── Paiements ── */
+  .paiements-section { margin-bottom: .8cm; }
+  .section-title {
+    font-size: 10pt; font-weight: bold; color: #111827;
+    margin-bottom: .3cm; padding-bottom: .2cm;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  .paiement-ligne {
+    display: flex; justify-content: space-between;
+    padding: .2cm 0; font-size: 9pt;
+    border-bottom: 1px solid #F9FAFB;
+  }
+  .paiement-label { color: #6B7280; }
+  .paiement-montant { font-weight: bold; color: #10B981; }
+
+  /* ── Caution ── */
+  .caution-box {
+    background: #FFFBEB; border: 1px solid #FDE68A;
+    border-radius: 8pt; padding: .4cm .6cm;
+    margin-bottom: .8cm; font-size: 9pt;
+  }
+  .caution-title { font-weight: bold; color: #92400E; margin-bottom: 4pt; }
+
+  /* ── Statut paiement ── */
+  .statut-paiement {
+    text-align: center; padding: .5cm;
+    border-radius: 8pt; margin-bottom: .8cm;
+    font-size: 14pt; font-weight: bold;
+  }
+  .statut-solde { background: #ECFDF5; color: #065F46; border: 2px solid #10B981; }
+  .statut-partiel { background: #FFF7ED; color: #9A3412; border: 2px solid #F97316; }
+  .statut-impaye { background: #FEF2F2; color: #991B1B; border: 2px solid #EF4444; }
+
+  /* ── Pied de page ── */
+  .footer {
+    margin-top: 1cm; padding-top: .5cm;
+    border-top: 1px solid #E5E7EB;
+    font-size: 8pt; color: #9CA3AF;
+    text-align: center; line-height: 1.8;
+  }
+  .footer strong { color: #6B7280; }
+
+  /* ── Mention légale ── */
+  .mention-tva {
+    background: #F9FAFB; border: 1px solid #E5E7EB;
+    border-radius: 6pt; padding: .3cm .5cm;
+    font-size: 8pt; color: #6B7280;
+    margin-bottom: .5cm; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- En-tête -->
+<div class="header">
+  <div>
+    <div class="company-name">{{ entreprise.nom_entreprise }}</div>
+    <div class="company-info">
+      {% if entreprise.slogan %}<em>{{ entreprise.slogan }}</em><br>{% endif %}
+      {% if entreprise.adresse %}{{ entreprise.adresse }}<br>{% endif %}
+      {% if entreprise.ville %}{{ entreprise.ville }}<br>{% endif %}
+      Tél : {{ entreprise.telephone }}<br>
+      Email : {{ entreprise.email }}
+      {% if entreprise.numero_ifu %}<br>IFU : {{ entreprise.numero_ifu }}{% endif %}
+    </div>
+  </div>
+  <div class="doc-info">
+    <div class="doc-type">
+      {% if type_facture == 'devis' %}Devis
+      {% elif type_facture == 'recu' %}Reçu
+      {% else %}Facture{% endif %}
+    </div>
+    <div class="doc-numero">N° {{ numero }}</div>
+    <div class="doc-date">
+      Date : {{ date_generation }}<br>
+      Commande : {{ commande.numero_commande }}<br>
+      Statut :
+      <strong style="color:{% if commande.montant_restant == 0 %}#10B981{% else %}#EF4444{% endif %}">
+        {% if commande.montant_restant == 0 %}SOLDÉ{% else %}EN COURS{% endif %}
+      </strong>
+    </div>
+  </div>
+</div>
+
+<!-- Bandeau info location -->
+<div class="bandeau">
+  <span>📅 Location du {{ commande.date_debut_location.strftime('%d/%m/%Y') if commande.date_debut_location else '—' }}
+    au {{ commande.date_fin_location.strftime('%d/%m/%Y') if commande.date_fin_location else '—' }}</span>
+  <span>⏱️ Durée : {{ commande.nombre_jours }} jour(s)</span>
+  <span>📋 {{ commande.statut|replace('_',' ')|upper }}</span>
+</div>
+
+<!-- Parties -->
+<div class="parties">
+  <div class="partie">
+    <div class="partie-title">Vendeur / Loueur</div>
+    <div class="partie-name">{{ entreprise.nom_entreprise }}</div>
+    <div class="partie-info">
+      {% if entreprise.adresse %}{{ entreprise.adresse }}<br>{% endif %}
+      {% if entreprise.ville %}{{ entreprise.ville }}<br>{% endif %}
+      Tél : {{ entreprise.telephone }}<br>
+      {% if entreprise.numero_ifu %}IFU : {{ entreprise.numero_ifu }}{% endif %}
+    </div>
+  </div>
+  <div class="partie">
+    <div class="partie-title">Client / Locataire</div>
+    <div class="partie-name">{{ commande.client_prenom }} {{ commande.client_nom }}</div>
+    <div class="partie-info">
+      Tél : {{ commande.client_tel }}<br>
+      {% if commande.client_email %}Email : {{ commande.client_email }}<br>{% endif %}
+      {% if commande.client_quartier %}{{ commande.client_quartier }},{% endif %}
+      {{ commande.client_ville or '' }}
+    </div>
+  </div>
+</div>
+
+<!-- Événement -->
+{% if commande.type_evenement %}
+<div class="evenement-box">
+  <div class="evenement-title">🎉 Détails de l'événement</div>
+  <div class="evenement-grid">
+    <div class="evenement-item">
+      <span>Type : </span><strong>{{ commande.type_evenement }}</strong>
+    </div>
+    {% if commande.date_evenement %}
+    <div class="evenement-item">
+      <span>Date : </span><strong>{{ commande.date_evenement.strftime('%d/%m/%Y') }}</strong>
+      {% if commande.heure_debut %} à {{ commande.heure_debut }}{% endif %}
+    </div>
+    {% endif %}
+    {% if commande.lieu %}
+    <div class="evenement-item">
+      <span>Lieu : </span><strong>{{ commande.lieu }}{% if commande.ville_ev %}, {{ commande.ville_ev }}{% endif %}</strong>
+    </div>
+    {% endif %}
+    {% if commande.nombre_invites %}
+    <div class="evenement-item">
+      <span>Invités : </span><strong>{{ commande.nombre_invites }}</strong>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Articles -->
+<div class="articles-title">📦 Détail de la location</div>
+<table>
+  <thead>
+    <tr>
+      <th>Désignation</th>
+      <th style="text-align:center">Qté</th>
+      <th style="text-align:right">P.U. (FCFA/j)</th>
+      <th style="text-align:center">Jours</th>
+      <th style="text-align:right">Total (FCFA)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for l in lignes %}
+    <tr>
+      <td>{{ l.designation }}</td>
+      <td style="text-align:center">{{ l.quantite }}</td>
+      <td style="text-align:right">{{ "{:,}".format(l.prix_unitaire).replace(",", " ") }}</td>
+      <td style="text-align:center">{{ l.nombre_jours }}</td>
+      <td style="text-align:right;font-weight:bold">{{ "{:,}".format(l.sous_total).replace(",", " ") }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="4" style="text-align:right;font-weight:bold;color:#4F46E5">TOTAL GÉNÉRAL</td>
+      <td style="text-align:right;font-weight:bold;color:#4F46E5;font-size:11pt">
+        {{ "{:,}".format(commande.montant_total).replace(",", " ") }} FCFA
+      </td>
+    </tr>
+  </tfoot>
+</table>
+
+<!-- Totaux -->
+<div class="totaux">
+  <div class="totaux-box">
+    <div class="totaux-ligne">
+      <span class="label">Sous-total HT</span>
+      <span>{{ "{:,}".format(commande.montant_total).replace(",", " ") }} FCFA</span>
+    </div>
+    {% if commande.montant_caution > 0 %}
+    <div class="totaux-ligne">
+      <span class="label">Caution</span>
+      <span>{{ "{:,}".format(commande.montant_caution).replace(",", " ") }} FCFA</span>
+    </div>
+    {% endif %}
+    <div class="totaux-ligne">
+      <span class="label">Montant payé</span>
+      <span style="color:#10B981;font-weight:bold">{{ "{:,}".format(commande.montant_paye).replace(",", " ") }} FCFA</span>
+    </div>
+    <div class="totaux-ligne grand-total">
+      <span class="label">RESTE À PAYER</span>
+      <span>{{ "{:,}".format(commande.montant_restant).replace(",", " ") }} FCFA</span>
+    </div>
+  </div>
+</div>
+
+<!-- Statut paiement -->
+<div class="statut-paiement {{ 'statut-solde' if commande.montant_restant == 0 else 'statut-partiel' if commande.montant_paye > 0 else 'statut-impaye' }}">
+  {% if commande.montant_restant == 0 %}
+    ✅ FACTURE SOLDÉE — PAIEMENT COMPLET
+  {% elif commande.montant_paye > 0 %}
+    ⚠️ PAIEMENT PARTIEL — RESTE {{ "{:,}".format(commande.montant_restant).replace(",", " ") }} FCFA
+  {% else %}
+    ❌ NON PAYÉ — MONTANT DÛ : {{ "{:,}".format(commande.montant_total).replace(",", " ") }} FCFA
+  {% endif %}
+</div>
+
+<!-- Paiements reçus -->
+{% if paiements %}
+<div class="paiements-section">
+  <div class="section-title">💰 Historique des paiements</div>
+  {% for p in paiements %}
+  <div class="paiement-ligne">
+    <span class="paiement-label">
+      {{ p.date_paiement.strftime('%d/%m/%Y') if p.date_paiement else '—' }}
+      — {{ p.type_paiement|replace('_',' ')|title }}
+      {% if p.notes %} ({{ p.notes }}){% endif %}
+    </span>
+    <span class="paiement-montant">{{ "{:,}".format(p.montant).replace(",", " ") }} FCFA</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Caution -->
+{% if caution and caution.montant_verse > 0 %}
+<div class="caution-box">
+  <div class="caution-title">🛡️ Caution de garantie</div>
+  <div style="display:flex;gap:2cm;font-size:9pt">
+    <div>Montant versé : <strong>{{ "{:,}".format(caution.montant_verse).replace(",", " ") }} FCFA</strong></div>
+    <div>Statut : <strong>{{ caution.statut|replace('_',' ')|title }}</strong></div>
+    {% if caution.montant_deduction > 0 %}
+    <div>Déduction : <strong style="color:#EF4444">{{ "{:,}".format(caution.montant_deduction).replace(",", " ") }} FCFA</strong></div>
+    {% endif %}
+  </div>
+  <div style="margin-top:6pt;font-size:8.5pt;color:#92400E">
+    ⚠️ La caution sera restituée au retour complet du matériel en bon état, après vérification.
+  </div>
+</div>
+{% endif %}
+
+<!-- Mention TVA -->
+<div class="mention-tva">
+  TVA non applicable — Entreprise relevant du régime de l'impôt libératoire (Art. 85 CGI Cameroun)
+</div>
+
+<!-- Notes -->
+{% if commande.notes %}
+<div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:6pt;
+     padding:.4cm .6cm;margin-bottom:.5cm;font-size:9pt">
+  <strong>Notes :</strong> {{ commande.notes }}
+</div>
+{% endif %}
+
+<!-- Pied de page -->
+<div class="footer">
+  <strong>{{ entreprise.nom_entreprise }}</strong>
+  {% if entreprise.slogan %} — {{ entreprise.slogan }}{% endif %}<br>
+  {{ entreprise.adresse or '' }}{% if entreprise.adresse and entreprise.ville %}, {% endif %}{{ entreprise.ville or '' }}
+  — Tél : {{ entreprise.telephone }}{% if entreprise.numero_ifu %} — IFU : {{ entreprise.numero_ifu }}{% endif %}<br>
+  <em>Merci de votre confiance. Ce document tient lieu de facture officielle.</em><br>
+  Document généré le {{ date_generation }} — N° {{ numero }}
+</div>
+
+</body>
+</html>

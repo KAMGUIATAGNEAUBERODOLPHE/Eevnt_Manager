@@ -1,0 +1,10 @@
+.env
+loc_venv/
+__pycache__/
+*.pyc
+*.pyo
+instance/
+.DS_Store
+uploads/
+logs/
+*.logs/

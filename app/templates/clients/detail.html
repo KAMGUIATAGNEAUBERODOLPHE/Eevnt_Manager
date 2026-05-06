@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}{{ client.prenom }} {{ client.nom }}{% endblock %}
+{% block page_title %}Fiche client{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>{{ client.prenom }} {{ client.nom }}</h1>
+    <p>Fiche client complète</p>
+  </div>
+  <div style="display:flex;gap:.75rem">
+    <a href="{{ url_for('clients.modifier', id=client.id) }}" class="btn btn-outline">
+      <i class="fas fa-pen"></i> Modifier
+    </a>
+    <a href="/commandes/creer?client_id={{ client.id }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Nouvelle commande
+    </a>
+  </div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:1rem">
+  <div style="display:flex;flex-direction:column;gap:1rem">
+    <div class="card">
+      <div style="text-align:center;padding:1rem 0">
+        <div style="width:70px;height:70px;border-radius:50%;
+             background:linear-gradient(135deg,#4F46E5,#7C3AED);
+             display:flex;align-items:center;justify-content:center;
+             margin:0 auto 1rem;font-size:1.6rem;color:white;font-weight:700">
+          {{ client.prenom[0] }}{{ client.nom[0] }}
+        </div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--gray-900)">
+          {{ client.prenom }} {{ client.nom }}
+        </div>
+        <div style="font-size:.8rem;color:var(--gray-500);margin-top:.25rem">
+          Client depuis {{ client.date_creation.strftime('%d/%m/%Y') }}
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--gray-100);padding-top:1rem">
+        <div style="display:flex;flex-direction:column;gap:.75rem">
+          <div style="display:flex;gap:.75rem;align-items:center;font-size:.85rem">
+            <i class="fas fa-phone" style="color:var(--primary);width:16px"></i>
+            <span>{{ client.telephone }}</span>
+          </div>
+          {% if client.telephone2 %}
+          <div style="display:flex;gap:.75rem;align-items:center;font-size:.85rem">
+            <i class="fas fa-phone" style="color:var(--gray-400);width:16px"></i>
+            <span>{{ client.telephone2 }}</span>
+          </div>
+          {% endif %}
+          {% if client.email %}
+          <div style="display:flex;gap:.75rem;align-items:center;font-size:.85rem">
+            <i class="fas fa-envelope" style="color:var(--primary);width:16px"></i>
+            <span>{{ client.email }}</span>
+          </div>
+          {% endif %}
+          {% if client.ville %}
+          <div style="display:flex;gap:.75rem;align-items:center;font-size:.85rem">
+            <i class="fas fa-map-marker-alt" style="color:var(--primary);width:16px"></i>
+            <span>{{ client.quartier or '' }}{% if client.quartier and client.ville %}, {% endif %}{{ client.ville or '' }}</span>
+          </div>
+          {% endif %}
+          {% if client.notes %}
+          <div style="background:var(--gray-50);border-radius:8px;padding:.75rem;font-size:.82rem;color:var(--gray-600);margin-top:.5rem">
+            {{ client.notes }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">Statistiques</div>
+      <div style="display:flex;flex-direction:column;gap:.75rem">
+        <div style="display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--gray-100);font-size:.85rem">
+          <span style="color:var(--gray-500)">Commandes</span>
+          <strong>{{ stats.nb_commandes }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--gray-100);font-size:.85rem">
+          <span style="color:var(--gray-500)">CA total</span>
+          <strong style="color:var(--primary)">{{ "{:,}".format(stats.ca_total|int).replace(",", " ") }} FCFA</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.6rem 0;font-size:.85rem">
+          <span style="color:var(--gray-500)">Impayés</span>
+          <strong style="color:{% if stats.impaye_total > 0 %}#EF4444{% else %}#10B981{% endif %}">
+            {{ "{:,}".format(stats.impaye_total|int).replace(",", " ") }} FCFA
+          </strong>
+        </div>
+      </div>
+    </div>
+    {% if current_user.est_patron %}
+    <form method="POST" action="{{ url_for('clients.supprimer', id=client.id) }}"
+          onsubmit="return confirm('Supprimer ce client ?')">
+      <button type="submit" class="btn btn-danger" style="width:100%">
+        <i class="fas fa-trash"></i> Supprimer le client
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Historique des commandes</div>
+        <div class="card-subtitle">Toutes les locations de ce client</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N°</th><th>Événement</th><th>Date événement</th>
+            <th>Total</th><th>Restant</th><th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cmd in commandes %}
+          <tr>
+            <td>
+              <a href="/commandes/{{ cmd.id }}"
+                 style="font-weight:600;color:var(--primary);font-size:.82rem">
+                {{ cmd.numero_commande }}
+              </a>
+            </td>
+            <td>{{ cmd.type_evenement or '—' }}</td>
+            <td>{% if cmd.date_evenement %}{{ cmd.date_evenement.strftime('%d/%m/%Y') }}{% else %}—{% endif %}</td>
+            <td><strong>{{ "{:,}".format(cmd.montant_total).replace(",", " ") }} FCFA</strong></td>
+            <td>
+              {% if cmd.montant_restant > 0 %}
+                <span style="color:#EF4444;font-weight:600">{{ "{:,}".format(cmd.montant_restant).replace(",", " ") }}</span>
+              {% else %}
+                <span style="color:#10B981"><i class="fas fa-check"></i> Soldé</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge statut-{{ cmd.statut }}">{{ cmd.statut|replace('_',' ')|title }}</span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" style="text-align:center;padding:2rem;color:var(--gray-400)">
+              Aucune commande pour ce client
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

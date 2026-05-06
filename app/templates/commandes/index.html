@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Commandes{% endblock %}
+{% block page_title %}Commandes{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Commandes</h1>
+    <p>{{ total }} commande(s) au total</p>
+  </div>
+  <a href="{{ url_for('commandes.creer') }}" class="btn btn-primary">
+    <i class="fas fa-plus"></i> Nouvelle commande
+  </a>
+</div>
+
+<!-- Filtres statut -->
+<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
+  {% for s, label, color in [
+    ('','Toutes','gray'),
+    ('devis','Devis','info'),
+    ('confirme','Confirmées','success'),
+    ('en_preparation','En préparation','warning'),
+    ('livre','Livrées','primary'),
+    ('retourne','Retournées','purple'),
+    ('solde','Soldées','gray'),
+    ('annule','Annulées','danger')
+  ] %}
+  <a href="{{ url_for('commandes.index', statut=s, q=search) }}"
+     style="padding:.4rem 1rem;border-radius:20px;font-size:.78rem;font-weight:600;
+            text-decoration:none;transition:all .2s;
+            background:{{ 'var(--primary)' if statut==s else 'var(--gray-100)' }};
+            color:{{ 'white' if statut==s else 'var(--gray-600)' }}">
+    {{ label }}
+    {% if s == '' %}({{ total }})
+    {% elif s == 'devis' %}({{ nb_devis }})
+    {% elif s == 'confirme' %}({{ nb_confirme }})
+    {% elif s == 'en_preparation' %}({{ nb_en_preparation }})
+    {% elif s == 'livre' %}({{ nb_livre }})
+    {% elif s == 'retourne' %}({{ nb_retourne }})
+    {% elif s == 'solde' %}({{ nb_solde }})
+    {% elif s == 'annule' %}({{ nb_annule }})
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Liste des commandes</div>
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="N° commande, client..."
+             value="{{ search }}" onkeyup="searchCommandes(this.value)">
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>N° Commande</th><th>Client</th><th>Événement</th>
+          <th>Date location</th><th>Total</th><th>Restant</th>
+          <th>Statut</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cmd in commandes %}
+        <tr>
+          <td>
+            <a href="{{ url_for('commandes.detail', id=cmd.id) }}"
+               style="font-weight:700;color:var(--primary);font-size:.85rem">
+              {{ cmd.numero_commande }}
+            </a>
+            <div style="font-size:.72rem;color:var(--gray-400)">
+              {{ cmd.date_creation.strftime('%d/%m/%Y') if cmd.date_creation else '' }}
+            </div>
+          </td>
+          <td>
+            <div style="font-weight:600">{{ cmd.client_prenom }} {{ cmd.client_nom }}</div>
+            <div style="font-size:.75rem;color:var(--gray-500)">{{ cmd.client_tel }}</div>
+          </td>
+          <td>
+            <div style="font-size:.83rem">{{ cmd.type_evenement or '—' }}</div>
+            {% if cmd.date_evenement %}
+            <div style="font-size:.72rem;color:var(--gray-500)">
+              {{ cmd.date_evenement.strftime('%d/%m/%Y') }}
+            </div>
+            {% endif %}
+          </td>
+          <td style="font-size:.82rem">
+            {{ cmd.date_debut_location.strftime('%d/%m/%Y') if cmd.date_debut_location else '—' }}
+            {% if cmd.nombre_jours > 1 %}
+            <div style="font-size:.72rem;color:var(--gray-500)">{{ cmd.nombre_jours }} jour(s)</div>
+            {% endif %}
+          </td>
+          <td>
+            <strong>{{ "{:,}".format(cmd.montant_total).replace(",", " ") }} FCFA</strong>
+          </td>
+          <td>
+            {% if cmd.montant_restant > 0 %}
+            <span style="color:#EF4444;font-weight:700;font-size:.85rem">
+              {{ "{:,}".format(cmd.montant_restant).replace(",", " ") }}
+            </span>
+            {% else %}
+            <span style="color:#10B981;font-size:.82rem">
+              <i class="fas fa-check"></i> Soldé
+            </span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge statut-{{ cmd.statut }}">
+              {{ cmd.statut|replace('_',' ')|title }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('commandes.detail', id=cmd.id) }}"
+               class="btn btn-outline btn-sm btn-icon">
+              <i class="fas fa-eye"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align:center;padding:3rem;color:var(--gray-400)">
+            <i class="fas fa-file-invoice" style="font-size:2rem;display:block;margin-bottom:.75rem"></i>
+            Aucune commande trouvée
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function searchCommandes(q) {
+  window.location.href = '{{ url_for("commandes.index") }}?q=' + encodeURIComponent(q) + '&statut={{ statut }}';
+}
+</script>
+{% endblock %}

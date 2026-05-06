@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}{{ partenaire.nom_entreprise }}{% endblock %}
+{% block page_title %}Fiche partenaire{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>{{ partenaire.nom_entreprise }}</h1>
+    <p>Fiche partenaire complète</p>
+  </div>
+  <div style="display:flex;gap:.75rem">
+    <a href="{{ url_for('partenaires.modifier', id=partenaire.id) }}" class="btn btn-outline">
+      <i class="fas fa-pen"></i> Modifier
+    </a>
+    <a href="{{ url_for('partenaires.creer_emprunt') }}?partenaire_id={{ partenaire.id }}"
+       class="btn btn-primary">
+      <i class="fas fa-plus"></i> Nouvel emprunt
+    </a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:1rem">
+  <div style="display:flex;flex-direction:column;gap:1rem">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">Informations</div>
+      <div style="display:flex;flex-direction:column;gap:.75rem;font-size:.85rem">
+        {% if partenaire.nom_contact %}
+        <div style="display:flex;gap:.75rem;align-items:center">
+          <i class="fas fa-user" style="color:var(--primary);width:16px"></i>
+          <span>{{ partenaire.nom_contact }}</span>
+        </div>
+        {% endif %}
+        <div style="display:flex;gap:.75rem;align-items:center">
+          <i class="fas fa-phone" style="color:var(--primary);width:16px"></i>
+          <span>{{ partenaire.telephone }}</span>
+        </div>
+        {% if partenaire.email %}
+        <div style="display:flex;gap:.75rem;align-items:center">
+          <i class="fas fa-envelope" style="color:var(--primary);width:16px"></i>
+          <span>{{ partenaire.email }}</span>
+        </div>
+        {% endif %}
+        {% if partenaire.adresse %}
+        <div style="display:flex;gap:.75rem;align-items:center">
+          <i class="fas fa-map-marker-alt" style="color:var(--primary);width:16px"></i>
+          <span>{{ partenaire.adresse }}</span>
+        </div>
+        {% endif %}
+        {% if partenaire.notes %}
+        <div style="background:var(--gray-50);border-radius:8px;padding:.75rem;
+             font-size:.82rem;color:var(--gray-600);margin-top:.5rem">
+          {{ partenaire.notes }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">Bilan financier</div>
+      <div style="display:flex;flex-direction:column;gap:.75rem;font-size:.85rem">
+        <div style="display:flex;justify-content:space-between;padding:.6rem 0;
+             border-bottom:1px solid var(--gray-100)">
+          <span style="color:var(--gray-500)">Total emprunté</span>
+          <strong>{{ "{:,}".format(stats.total|int).replace(",", " ") }} FCFA</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.6rem 0">
+          <span style="color:var(--gray-500)">Solde dû</span>
+          <strong style="color:{{ '#EF4444' if stats.solde_du > 0 else '#10B981' }}">
+            {{ "{:,}".format(stats.solde_du|int).replace(",", " ") }} FCFA
+          </strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Historique des emprunts</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Désignation</th><th>Qté</th><th>Montant</th>
+            <th>Payé</th><th>Reste</th><th>Statut</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in emprunts %}
+          <tr>
+            <td>
+              <div style="font-weight:600">{{ e.designation }}</div>
+              <div style="font-size:.75rem;color:var(--gray-500)">
+                {{ e.date_emprunt.strftime('%d/%m/%Y') if e.date_emprunt else '' }}
+              </div>
+            </td>
+            <td style="text-align:center">{{ e.quantite }}</td>
+            <td><strong>{{ "{:,}".format(e.montant_total).replace(",", " ") }} FCFA</strong></td>
+            <td style="color:#10B981;font-weight:600">
+              {{ "{:,}".format(e.total_paye|int).replace(",", " ") }} FCFA
+            </td>
+            <td style="color:{% if e.solde_restant > 0 %}#EF4444{% else %}#10B981{% endif %};font-weight:700">
+              {{ "{:,}".format(e.solde_restant|int).replace(",", " ") }} FCFA
+            </td>
+            <td>
+              <span class="badge {{ 'badge-success' if e.statut == 'retourne' else 'badge-warning' }}">
+                {{ e.statut|replace('_',' ')|title }}
+              </span>
+            </td>
+            <td>
+              {% if e.solde_restant > 0 %}
+              <button type="button" class="btn btn-primary btn-sm"
+                      onclick="openPaiement({{ e.id }}, {{ e.solde_restant|int }})">
+                <i class="fas fa-money-bill"></i> Payer
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center;padding:2rem;color:var(--gray-400)">
+              Aucun emprunt enregistré
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal paiement -->
+<div id="modalPaiement" style="display:none;position:fixed;inset:0;
+     background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center">
+  <div style="background:white;border-radius:16px;padding:2rem;
+       width:100%;max-width:400px;box-shadow:0 25px 60px rgba(0,0,0,0.2)">
+    <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;
+        font-weight:700;margin-bottom:1.5rem">
+      Enregistrer un paiement
+    </h3>
+    <form method="POST" id="paiementForm">
+      <div class="form-group">
+        <label class="form-label">Montant à payer (FCFA)</label>
+        <input type="number" name="montant" id="montantInput"
+               class="form-control" min="1" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <input type="text" name="notes" class="form-control"
+               placeholder="Mobile Money, espèces...">
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-check"></i> Valider
+        </button>
+        <button type="button" class="btn btn-outline"
+                onclick="document.getElementById('modalPaiement').style.display='none'">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function openPaiement(empruntId, solde) {
+  document.getElementById('montantInput').value = solde;
+  document.getElementById('paiementForm').action = '/partenaires/emprunt/' + empruntId + '/payer';
+  document.getElementById('modalPaiement').style.display = 'flex';
+}
+</script>
+{% endblock %}

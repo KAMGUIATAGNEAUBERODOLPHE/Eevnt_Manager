@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Nouvel emprunt{% endblock %}
+{% block page_title %}Nouvel emprunt partenaire{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Nouvel emprunt</h1>
+    <p>Enregistrez un emprunt de matériel auprès d'un partenaire</p>
+  </div>
+  <a href="{{ url_for('partenaires.index') }}" class="btn btn-outline">
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+</div>
+<div class="card" style="max-width:600px">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group span2">
+        <label class="form-label">Partenaire <span class="req">*</span></label>
+        <select name="partenaire_id" class="form-control" required>
+          <option value="">-- Sélectionner --</option>
+          {% for p in partenaires %}
+          <option value="{{ p.id }}">{{ p.nom_entreprise }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Commande associée</label>
+        <select name="commande_id" class="form-control">
+          <option value="">-- Aucune --</option>
+          {% for c in commandes %}
+          <option value="{{ c.id }}">{{ c.numero_commande }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Désignation <span class="req">*</span></label>
+        <input type="text" name="designation" class="form-control"
+               placeholder="Ex: 50 Chaises blanches, 10 Tables rondes..." required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantité <span class="req">*</span></label>
+        <input type="number" name="quantite" class="form-control"
+               min="1" placeholder="Ex: 50" required oninput="calcTotal()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prix unitaire (FCFA) <span class="req">*</span></label>
+        <input type="number" name="prix_unitaire" class="form-control"
+               min="0" placeholder="Ex: 500" required oninput="calcTotal()">
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Montant total</label>
+        <div id="totalDisplay" style="background:var(--primary-bg);border:1px solid #C7D2FE;
+             border-radius:8px;padding:.75rem 1rem;font-size:1.1rem;font-weight:700;
+             color:var(--primary)">0 FCFA</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-check"></i> Enregistrer l'emprunt
+      </button>
+      <a href="{{ url_for('partenaires.index') }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function calcTotal() {
+  const qte = parseInt(document.querySelector('[name=quantite]').value) || 0;
+  const pu = parseInt(document.querySelector('[name=prix_unitaire]').value) || 0;
+  const total = qte * pu;
+  document.getElementById('totalDisplay').textContent =
+    new Intl.NumberFormat('fr-FR').format(total) + ' FCFA';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}{{ article.nom }}{% endblock %}
+{% block page_title %}Détail article{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>{{ article.nom }}</h1>
+    <p>{{ article.categorie_nom }}</p>
+  </div>
+  <div style="display:flex;gap:.75rem">
+    <a href="{{ url_for('catalogue.modifier_article', id=article.id) }}" class="btn btn-outline">
+      <i class="fas fa-pen"></i> Modifier
+    </a>
+    <a href="{{ url_for('catalogue.creer_variante', article_id=article.id) }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Ajouter une variante
+    </a>
+  </div>
+</div>
+
+<!-- Infos article -->
+<div style="display:grid;grid-template-columns:1fr 3fr;gap:1rem;margin-bottom:1rem">
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem">Informations</div>
+    <div style="display:flex;flex-direction:column;gap:.75rem;font-size:.85rem">
+      <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--gray-100)">
+        <span style="color:var(--gray-500)">Catégorie</span>
+        <span class="badge badge-gray">{{ article.categorie_nom }}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--gray-100)">
+        <span style="color:var(--gray-500)">Prix/jour</span>
+        <strong style="color:var(--primary)">{{ "{:,}".format(article.prix_location).replace(",", " ") }} FCFA</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--gray-100)">
+        <span style="color:var(--gray-500)">Caution</span>
+        <strong>{{ "{:,}".format(article.prix_caution).replace(",", " ") }} FCFA</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.5rem 0">
+        <span style="color:var(--gray-500)">Variantes</span>
+        <span class="badge badge-info">{{ variantes|length }}</span>
+      </div>
+    </div>
+    {% if article.description %}
+    <div style="margin-top:1rem;background:var(--gray-50);border-radius:8px;
+         padding:.75rem;font-size:.82rem;color:var(--gray-600)">
+      {{ article.description }}
+    </div>
+    {% endif %}
+    {% if current_user.est_patron %}
+    <form method="POST" action="{{ url_for('catalogue.supprimer_article', id=article.id) }}"
+          onsubmit="return confirm('Supprimer cet article et toutes ses variantes ?')"
+          style="margin-top:1rem">
+      <button type="submit" class="btn btn-danger" style="width:100%;font-size:.82rem">
+        <i class="fas fa-trash"></i> Supprimer l'article
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- Variantes -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Variantes & Stock</div>
+    </div>
+    {% if variantes %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Couleur</th><th>Taille</th><th>Matière</th><th>État</th>
+            <th>Référence</th><th>Total</th><th>Disponible</th><th>Loué</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in variantes %}
+          <tr>
+            <td>
+              {% if v.couleur %}
+              <span style="display:inline-flex;align-items:center;gap:.4rem">
+                <span style="width:14px;height:14px;border-radius:50%;
+                      background:{{ v.couleur|lower }};border:1px solid var(--gray-300);display:inline-block"></span>
+                {{ v.couleur }}
+              </span>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ v.taille or '—' }}</td>
+            <td>{{ v.matiere or '—' }}</td>
+            <td>
+              <span class="badge {{ 'badge-success' if v.etat == 'Neuf' else 'badge-warning' if v.etat == 'Bon état' else 'badge-danger' }}">
+                {{ v.etat }}
+              </span>
+            </td>
+            <td style="font-size:.78rem;color:var(--gray-500)">{{ v.reference or '—' }}</td>
+            <td style="text-align:center"><strong>{{ v.quantite_totale or 0 }}</strong></td>
+            <td style="text-align:center">
+              <span class="badge {{ 'badge-success' if (v.quantite_disponible or 0) > (v.seuil_alerte or 10) else 'badge-warning' if (v.quantite_disponible or 0) > 0 else 'badge-danger' }}">
+                {{ v.quantite_disponible or 0 }}
+              </span>
+            </td>
+            <td style="text-align:center">{{ v.quantite_louee or 0 }}</td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm"
+                      onclick="openAjustement({{ v.id }}, '{{ v.couleur or '' }} {{ v.taille or '' }}')">
+                <i class="fas fa-sliders"></i> Ajuster
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:3rem;color:var(--gray-400)">
+      <i class="fas fa-layer-group" style="font-size:2rem;display:block;margin-bottom:.75rem"></i>
+      Aucune variante.<br>
+      <a href="{{ url_for('catalogue.creer_variante', article_id=article.id) }}"
+         style="color:var(--primary);font-size:.85rem;margin-top:.5rem;display:inline-block">
+        Ajouter la première variante
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Modal ajustement stock -->
+<div id="modalAjustement" style="display:none;position:fixed;inset:0;
+     background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center">
+  <div style="background:white;border-radius:16px;padding:2rem;width:100%;max-width:420px;
+       box-shadow:0 25px 60px rgba(0,0,0,0.2)">
+    <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;
+        font-weight:700;margin-bottom:1.5rem">
+      Ajuster le stock — <span id="modalVarianteName"></span>
+    </h3>
+    <form method="POST" id="ajustementForm">
+      <div class="form-group">
+        <label class="form-label">Type de mouvement</label>
+        <select name="type_mouvement" class="form-control" required>
+          <option value="entree">📦 Entrée (achat/réception)</option>
+          <option value="casse">💔 Casse / Perte</option>
+          <option value="ajustement">🔧 Ajustement manuel</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantité</label>
+        <input type="number" name="quantite" class="form-control" min="1" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Motif</label>
+        <input type="text" name="motif" class="form-control" placeholder="Raison du mouvement...">
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-check"></i> Valider
+        </button>
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function openAjustement(varianteId, nom) {
+  document.getElementById('modalVarianteName').textContent = nom;
+  document.getElementById('ajustementForm').action = '/catalogue/variante/' + varianteId + '/ajuster-stock';
+  document.getElementById('modalAjustement').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('modalAjustement').style.display = 'none';
+}
+</script>
+{% endblock %}

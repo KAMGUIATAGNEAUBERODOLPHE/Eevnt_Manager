@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle variante{% endblock %}
+{% block page_title %}Nouvelle variante{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Nouvelle variante</h1>
+    <p>{{ article.nom }}</p>
+  </div>
+  <a href="{{ url_for('catalogue.detail_article', id=article.id) }}" class="btn btn-outline">
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+</div>
+<div class="card" style="max-width:600px">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Couleur</label>
+        <input type="text" name="couleur" class="form-control" placeholder="Ex: Rouge, Blanc, Or...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Taille</label>
+        <input type="text" name="taille" class="form-control" placeholder="Ex: S, M, L, XL, 150x150...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Matière</label>
+        <input type="text" name="matiere" class="form-control" placeholder="Ex: Polyester, Satin, Plastique...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">État / Qualité</label>
+        <select name="etat" class="form-control">
+          <option value="Neuf">✨ Neuf</option>
+          <option value="Bon état" selected>👍 Bon état</option>
+          <option value="Usé">⚠️ Usé</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Référence interne</label>
+        <input type="text" name="reference" class="form-control" placeholder="Ex: CHR-001-BLANC">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantité initiale en stock</label>
+        <input type="number" name="quantite_initiale" class="form-control"
+               placeholder="Ex: 100" min="0" value="0">
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Seuil d'alerte stock bas</label>
+        <input type="number" name="seuil_alerte" class="form-control"
+               placeholder="Ex: 10" min="0" value="10">
+        <div style="font-size:.75rem;color:var(--gray-500);margin-top:.3rem">
+          Une alerte s'affiche sur le dashboard quand le stock passe sous ce seuil.
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-check"></i> Créer la variante
+      </button>
+      <a href="{{ url_for('catalogue.detail_article', id=article.id) }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

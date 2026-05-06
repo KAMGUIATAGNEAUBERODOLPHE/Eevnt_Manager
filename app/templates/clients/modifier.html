@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Modifier {{ client.prenom }} {{ client.nom }}{% endblock %}
+{% block page_title %}Modifier le client{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Modifier {{ client.prenom }} {{ client.nom }}</h1>
+    <p>Mettez à jour les informations du client</p>
+  </div>
+  <a href="{{ url_for('clients.detail', id=client.id) }}" class="btn btn-outline">
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+</div>
+<div class="card" style="max-width:700px">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Nom <span class="req">*</span></label>
+        <input type="text" name="nom" class="form-control" value="{{ client.nom }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prénom <span class="req">*</span></label>
+        <input type="text" name="prenom" class="form-control" value="{{ client.prenom }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Téléphone principal <span class="req">*</span></label>
+        <input type="tel" name="telephone" class="form-control" value="{{ client.telephone }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Téléphone secondaire</label>
+        <input type="tel" name="telephone2" class="form-control" value="{{ client.telephone2 or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" value="{{ client.email or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ville</label>
+        <select name="ville" class="form-control">
+          <option value="">-- Sélectionner --</option>
+          {% for v in ['Yaoundé','Douala','Bafoussam','Garoua','Maroua',
+                       'Bamenda','Ngaoundéré','Bertoua','Ebolowa','Buea','Autre'] %}
+          <option {% if client.ville == v %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Quartier</label>
+        <input type="text" name="quartier" class="form-control" value="{{ client.quartier or '' }}">
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control">{{ client.notes or '' }}</textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-check"></i> Enregistrer les modifications
+      </button>
+      <a href="{{ url_for('clients.detail', id=client.id) }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

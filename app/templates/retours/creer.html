@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Enregistrer un retour{% endblock %}
+{% block page_title %}Enregistrer un retour{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Retour — {{ commande.numero_commande }}</h1>
+    <p>{{ commande.client_prenom }} {{ commande.client_nom }}</p>
+  </div>
+  <a href="{{ url_for('retours.index') }}" class="btn btn-outline">
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem">
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1.25rem">Matériel à récupérer</div>
+    <div class="table-wrap" style="margin-bottom:1.5rem">
+      <table>
+        <thead>
+          <tr><th>Désignation</th><th>Qté louée</th></tr>
+        </thead>
+        <tbody>
+          {% for l in lignes %}
+          <tr>
+            <td><strong>{{ l.designation }}</strong></td>
+            <td style="text-align:center;font-weight:700">{{ l.quantite }}</td>
+          </tr>
+          {% endfor %}
+          <tr style="background:var(--gray-50)">
+            <td style="font-weight:700">TOTAL</td>
+            <td style="text-align:center;font-weight:800;color:var(--primary)">
+              {{ lignes|sum(attribute='quantite') }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Quantité reçue <span class="req">*</span></label>
+          <input type="number" name="quantite_recue" class="form-control"
+                 value="{{ lignes|sum(attribute='quantite') }}"
+                 min="0" required oninput="calcPenalite()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dont cassée</label>
+          <input type="number" name="quantite_cassee" id="qteCassee"
+                 class="form-control" value="0" min="0" oninput="calcPenalite()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dont manquante</label>
+          <input type="number" name="quantite_manquante" id="qteManquante"
+                 class="form-control" value="0" min="0" oninput="calcPenalite()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Montant pénalité (FCFA)</label>
+          <input type="number" name="montant_penalite" id="montantPenalite"
+                 class="form-control" value="0" min="0">
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Notes / Observations</label>
+          <textarea name="notes" class="form-control"
+                    placeholder="État du matériel, remarques..."></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1rem">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-check"></i> Valider le retour
+        </button>
+        <a href="{{ url_for('retours.index') }}" class="btn btn-outline">Annuler</a>
+      </div>
+    </form>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:1rem">
+    {% if caution %}
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">
+        <i class="fas fa-shield-halved" style="color:var(--primary);margin-right:.5rem"></i>
+        Caution
+      </div>
+      <div style="font-size:.88rem;display:flex;flex-direction:column;gap:.6rem">
+        <div style="display:flex;justify-content:space-between;
+             padding:.5rem 0;border-bottom:1px solid var(--gray-100)">
+          <span style="color:var(--gray-500)">Montant versé</span>
+          <strong style="color:var(--primary)">
+            {{ "{:,}".format(caution.montant_verse).replace(",", " ") }} FCFA
+          </strong>
+        </div>
+        <div style="font-size:.78rem;color:var(--gray-500);margin-top:.25rem">
+          La caution sera remboursée après déduction des pénalités éventuelles.
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card" style="background:linear-gradient(135deg,#FEF2F2,#FFF5F5);
+         border-color:#FECACA">
+      <div style="font-weight:700;color:#991B1B;margin-bottom:.75rem;font-size:.88rem">
+        <i class="fas fa-triangle-exclamation"></i> Calcul pénalité
+      </div>
+      <div id="penaliteBox" style="font-size:.83rem;color:#7F1D1D">
+        Saisissez les quantités cassées/manquantes pour estimer la pénalité.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const prixMoyen = {{ (lignes|sum(attribute='prix_unitaire') / lignes|length) if lignes else 0 }};
+function calcPenalite() {
+  const cassee = parseInt(document.getElementById('qteCassee').value) || 0;
+  const manquante = parseInt(document.getElementById('qteManquante').value) || 0;
+  const penalite = (cassee + manquante) * prixMoyen * 3;
+  document.getElementById('montantPenalite').value = Math.round(penalite);
+  document.getElementById('penaliteBox').innerHTML =
+    cassee + manquante > 0
+    ? `Pénalité estimée : <strong style="font-size:1rem">${new Intl.NumberFormat('fr-FR').format(Math.round(penalite))} FCFA</strong><br>
+       <span style="font-size:.75rem">(basée sur 3× le prix unitaire moyen)</span>`
+    : 'Saisissez les quantités cassées/manquantes pour estimer la pénalité.';
+}
+</script>
+{% endblock %}
