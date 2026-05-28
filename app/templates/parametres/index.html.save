@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% block title %}Paramètres{% endblock %}
+{% block page_title %}Paramètres{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Paramètres</h1>
+    <p>Configurez votre espace EventPro</p>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+
+  <!-- Informations entreprise -->
+  {% if current_user.est_patron %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title"><i class="fas fa-building" style="color:var(--primary);margin-right:.5rem"></i>Informations entreprise</div>
+        <div class="card-subtitle">Données affichées sur vos factures</div>
+      </div>
+    </div>
+    <form method="POST" action="{{ url_for('parametres.modifier_entreprise') }}">
+      <div class="form-group">
+        <label class="form-label">Nom de l'entreprise <span class="req">*</span></label>
+        <input type="text" name="nom_entreprise" class="form-control"
+               value="{{ entreprise.nom_entreprise if entreprise else '' }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Slogan</label>
+        <input type="text" name="slogan" class="form-control"
+               value="{{ entreprise.slogan or '' }}"
+               placeholder="Ex: Votre événement, notre passion">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Téléphone</label>
+        <input type="tel" name="telephone" class="form-control"
+               value="{{ entreprise.telephone or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ville</label>
+        <select name="ville" class="form-control">
+          <option value="">-- Sélectionner --</option>
+          {% for v in ['Yaoundé','Douala','Bafoussam','Garoua','Maroua',
+                       'Bamenda','Ngaoundéré','Bertoua','Ebolowa','Buea','Autre'] %}
+          <option {% if entreprise and entreprise.ville == v %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Adresse</label>
+        <textarea name="adresse" class="form-control" rows="2">{{ entreprise.adresse or '' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-check"></i> Enregistrer
+      </button>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- Mon compte -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title"><i class="fas fa-user" style="color:var(--primary);margin-right:.5rem"></i>Mon compte</div>
+        <div class="card-subtitle">{{ current_user.email }}</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;
+         padding:1rem;background:var(--gray-50);border-radius:10px">
+      <div style="width:52px;height:52px;border-radius:50%;
+           background:linear-gradient(135deg,#4F46E5,#7C3AED);
+           display:flex;align-items:center;justify-content:center;
+           color:white;font-size:1.2rem;font-weight:700;flex-shrink:0">
+        {{ current_user.prenom[0] }}{{ current_user.nom[0] }}
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:.95rem">{{ current_user.nom_complet }}</div>
+        <div style="font-size:.78rem;color:var(--gray-500)">{{ current_user.role|title }}</div>
+      </div>
+    </div>
+    <form method="POST" action="{{ url_for('parametres.changer_mot_de_passe') }}">
+      <div style="font-weight:600;font-size:.85rem;color:var(--gray-700);margin-bottom:1rem">
+        Changer le mot de passe
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ancien mot de passe</label>
+        <input type="password" name="ancien_mot_de_passe" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nouveau mot de passe</label>
+        <input type="password" name="nouveau_mot_de_passe" class="form-control"
+               minlength="8" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirmer</label>
+        <input type="password" name="confirmer_mot_de_passe" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-lock"></i> Changer le mot de passe
+      </button>
+    </form>
+  </div>
+
+  <!-- Verrouillage -->
+  {% if current_user.est_patron %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title"><i class="fas fa-lock" style="color:var(--primary);margin-right:.5rem"></i>Verrouillage automatique</div>
+        <div class="card-subtitle">Sécurisez l'accès après 5 min d'inactivité</div>
+      </div>
+    </div>
+    <div style="background:{% if params and params.mot_de_passe_verrou %}#ECFDF5{% else %}#FFF7ED{% endif %};
+         border:1px solid {% if params and params.mot_de_passe_verrou %}#A7F3D0{% else %}#FDE68A{% endif %};
+         border-radius:8px;padding:.85rem 1rem;margin-bottom:1.25rem;
+         font-size:.83rem;color:{% if params and params.mot_de_passe_verrou %}#065F46{% else %}#92400E{% endif %}">
+      <i class="fas fa-{% if params and params.mot_de_passe_verrou %}check-circle{% else %}triangle-exclamation{% endif %}"></i>
+      {% if params and params.mot_de_passe_verrou %}
+        Verrouillage configuré. Le logiciel se verrouille après 5 min d'inactivité.
+      {% else %}
+        Verrouillage non configuré. Définissez un mot de passe pour activer cette fonction.
+      {% endif %}
+    </div>
+    <form method="POST" action="{{ url_for('parametres.configurer_verrou') }}">
+      <div class="form-group">
+        <label class="form-label">Nouveau mot de passe de verrouillage</label>
+        <input type="password" name="mot_de_passe_verrou" class="form-control"
+               placeholder="Min. 4 caractères" minlength="4" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirmer</label>
+        <input type="password" name="confirmer_verrou" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-shield-halved"></i> Configurer le verrouillage
+      </button>
+    </form>
+  </div>
+
+  <!-- Abonnement -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title"><i class="fas fa-calendar-check" style="color:var(--primary);margin-right:.5rem"></i>Abonnement</div>
+        <div class="card-subtitle">Statut de votre abonnement EventPro</div>
+      </div>
+    </div>
+    {% if abonnement %}
+    <div style="display:flex;flex-direction:column;gap:.75rem;font-size:.88rem">
+      <div style="display:flex;justify-content:space-between;padding:.6rem 0;
+           border-bottom:1px solid var(--gray-100)">
+        <span style="color:var(--gray-500)">Statut</span>
+        <span class="badge {{ 'badge-success' if abonnement.statut == 'actif' else 'badge-danger' }}">
+          {{ abonnement.statut|title }}
+        </span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.6rem 0;
+           border-bottom:1px solid var(--gray-100)">
+        <span style="color:var(--gray-500)">Début</span>
+        <strong>{{ abonnement.date_debut.strftime('%d/%m/%Y') if abonnement.date_debut else '—' }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.6rem 0;
+           border-bottom:1px solid var(--gray-100)">
+        <span style="color:var(--gray-500)">Expiration</span>
+        <strong style="color:{{ '#EF4444' if abonnement.statut == 'expire' else 'var(--gray-900)' }}">
+          {{ abonnement.date_fin.strftime('%d/%m/%Y') if abonnement.date_fin else '—' }}
+        </strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.6rem 0">
+        <span style="color:var(--gray-500)">Montant annuel</span>
+        <strong>{{ "{:,}".format(abonnement.montant).replace(",", " ") }} FCFA</strong>
+      </div>
+    </div>
+    {% else %}
+    <p style="color:var(--gray-400);font-size:.85rem">Aucun abonnement trouvé.</p>
+    {% endif %}
+    <div style="margin-top:1.25rem;padding:1rem;background:var(--primary-bg);
+         border-radius:8px;font-size:.82rem;color:#3730A3">
+      <i class="fas fa-info-circle"></i>
+      Pour renouveler votre abonnement, contactez l'administrateur EventPro.
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Gestion utilisateurs -->
+  {% if current_user.est_patron %}
+  <div class="card" style="grid-column:span 2">
+    <div class="card-header">
+      <div>
+        <div class="card-title"><i class="fas fa-users" style="color:var(--primary);margin-right:.5rem"></i>Utilisateurs</div>
+        <div class="card-subtitle">Gérez les accès de votre équipe</div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm"
+              onclick="document.getElementById('modalUser').style.display='flex'">
+        <i class="fas fa-user-plus"></i> Ajouter
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for u in utilisateurs %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:.75rem">
+                <div style="width:34px;height:34px;border-radius:50%;flex-shrink:0;
+                     background:linear-gradient(135deg,#4F46E5,#7C3AED);
+                     display:flex;align-items:center;justify-content:center;
+                     color:white;font-size:.75rem;font-weight:700">
+                  {{ u.prenom[0] }}{{ u.nom[0] }}
+                </div>
+                <div>
+                  <div style="font-weight:600;font-size:.85rem">{{ u.prenom }} {{ u.nom }}</div>
+                  <div style="font-size:.72rem;color:var(--gray-500)">{{ u.telephone or '' }}</div>
+                </div>
+              </div>
+            </td>
+            <td style="font-size:.83rem">{{ u.email }}</td>
+            <td>
+              <span class="badge {{ 'badge-primary' if u.role == 'patron' else 'badge-info' if u.role == 'gestionnaire' else 'badge-gray' }}">
+                {{ u.role|title }}
+              </span>
+            </td>
+            <td>
+              <span class="badge {{ 'badge-success' if u.actif else 'badge-danger' }}">
+                {{ 'Actif' if u.actif else 'Inactif' }}
+              </span>
+            </td>
+            <td>
+              {% if u.id != current_user.id %}
+              <div style="display:flex;gap:.4rem">
+                <form method="POST" action="{{ url_for('parametres.toggle_utilisateur', id=u.id) }}">
+                  <button type="submit" class="btn btn-outline btn-sm" title="{{ 'Désactiver' if u.actif else 'Activer' }}">
+                    <i class="fas fa-{{ 'ban' if u.actif else 'check' }}"></i>
+                  </button>
+                </form>
+                <button type="button" class="btn btn-outline btn-sm"
+                        onclick="openResetMdp({{ u.id }}, '{{ u.prenom }} {{ u.nom }}')"
+                        title="Réinitialiser mot de passe">
+                  <i class="fas fa-key"></i>
+                </button>
+              </div>
+              {% else %}
+              <span style="font-size:.75rem;color:var(--gray-400)">Vous</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Modal créer utilisateur -->
+{% if current_user.est_patron %}
+<div id="modalUser" style="display:none;position:fixed;inset:0;
+     background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center">
+  <div style="background:white;border-radius:16px;padding:2rem;
+       width:100%;max-width:480px;box-shadow:0 25px 60px rgba(0,0,0,0.2)">
+    <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;
+        font-weight:700;margin-bottom:1.5rem">Nouvel utilisateur</h3>
+    <form method="POST" action="{{ url_for('parametres.creer_utilisateur') }}">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Nom <span class="req">*</span></label>
+          <input type="text" name="nom" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prénom <span class="req">*</span></label>
+          <input type="text" name="prenom" class="form-control" required>
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Email <span class="req">*</span></label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Téléphone</label>
+          <input type="tel" name="telephone" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rôle <span class="req">*</span></label>
+          <select name="role" class="form-control" required>
+            <option value="gestionnaire">Gestionnaire</option>
+            <option value="magasinier">Magasinier</option>
+          </select>
+        </div>
+        <div class="form-group span2">
+          <label class="form-label">Mot de passe temporaire <span class="req">*</span></label>
+          <input type="password" name="mot_de_passe" class="form-control" minlength="6" required>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-check"></i> Créer
+        </button>
+        <button type="button" class="btn btn-outline"
+                onclick="document.getElementById('modalUser').style.display='none'">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal reset mot de passe -->
+<div id="modalResetMdp" style="display:none;position:fixed;inset:0;
+     background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center">
+  <div style="background:white;border-radius:16px;padding:2rem;
+       width:100%;max-width:380px;box-shadow:0 25px 60px rgba(0,0,0,0.2)">
+    <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;
+        font-weight:700;margin-bottom:.5rem">Réinitialiser le mot de passe</h3>
+    <p id="resetUserName" style="font-size:.83rem;color:var(--gray-500);margin-bottom:1.5rem"></p>
+    <form method="POST" id="resetMdpForm">
+      <div class="form-group">
+        <label class="form-label">Nouveau mot de passe <span class="req">*</span></label>
+        <input type="password" name="nouveau_mot_de_passe" class="form-control"
+               minlength="6" required>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-check"></i> Réinitialiser
+        </button>
+        <button type="button" class="btn btn-outline"
+                onclick="document.getElementById('modalResetMdp').style.display='none'">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+function openResetMdp(userId, userName) {
+  document.getElementById('resetUserName').textContent = userName;
+  document.getElementById('resetMdpForm').action = '/parametres/utilisateur/' + userId + '/reset-mdp';
+  document.getElementById('modalResetMdp').style.display = 'flex';
+}
+</script>
+{% endblock %}
+

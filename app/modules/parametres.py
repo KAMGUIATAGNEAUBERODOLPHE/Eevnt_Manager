@@ -2,8 +2,18 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_required, current_user
 from app import get_db
 from app.modules.utils import hash_password, verifier_password, patron_requis
+import os
+from werkzeug.utils import secure_filename
+from PIL import Image
 
 parametres_bp = Blueprint('parametres', __name__)
+
+UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'static', 'uploads', 'logos')
+ALLOWED_EXTENSIONS = {'jpg', 'jpeg', 'png'}
+MAX_SIZE_MB = 5
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 def check_verrou():
     if session.get('verrouille'):
@@ -23,15 +33,9 @@ def index():
             entreprise = c.fetchone()
             c.execute('SELECT * FROM parametres WHERE tenant_id=%s', (tid,))
             params = c.fetchone()
-            c.execute('''
-                SELECT * FROM users WHERE tenant_id=%s
-                ORDER BY role, nom
-            ''', (tid,))
+            c.execute('SELECT * FROM users WHERE tenant_id=%s ORDER BY role, nom', (tid,))
             utilisateurs = c.fetchall()
-            c.execute('''
-                SELECT * FROM abonnements WHERE tenant_id=%s
-                ORDER BY date_fin DESC LIMIT 1
-            ''', (tid,))
+            c.execute('SELECT * FROM abonnements WHERE tenant_id=%s ORDER BY date_fin DESC LIMIT 1', (tid,))
             abonnement = c.fetchone()
     finally:
         conn.close()
@@ -63,6 +67,75 @@ def modifier_entreprise():
             ))
         conn.commit()
         flash('Informations entreprise mises à jour !', 'success')
+    except Exception as e:
+        flash(f'Erreur : {str(e)}', 'danger')
+    finally:
+        conn.close()
+    return redirect(url_for('parametres.index'))
+
+
+@parametres_bp.route('/logo', methods=['POST'])
+@login_required
+@patron_requis
+def upload_logo():
+    tid = current_user.tenant_id
+    if 'logo' not in request.files:
+        flash('Aucun fichier sélectionné.', 'danger')
+        return redirect(url_for('parametres.index'))
+    file = request.files['logo']
+    if file.filename == '':
+        flash('Aucun fichier sélectionné.', 'danger')
+        return redirect(url_for('parametres.index'))
+    if not allowed_file(file.filename):
+        flash('Format non autorisé. Utilisez JPG ou PNG.', 'danger')
+        return redirect(url_for('parametres.index'))
+    file.seek(0, 2)
+    size_mb = file.tell() / (1024 * 1024)
+    file.seek(0)
+    if size_mb > MAX_SIZE_MB:
+        flash(f'Fichier trop volumineux. Maximum {MAX_SIZE_MB}MB.', 'danger')
+        return redirect(url_for('parametres.index'))
+    try:
+        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+        filename = f"logo_{tid}.png"
+        filepath = os.path.join(UPLOAD_FOLDER, filename)
+        img = Image.open(file)
+        img = img.convert('RGBA' if img.mode == 'RGBA' else 'RGB')
+        max_size = (300, 300)
+        img.thumbnail(max_size, Image.Resampling.LANCZOS)
+        if img.mode == 'RGBA':
+            background = Image.new('RGB', img.size, (255, 255, 255))
+            background.paste(img, mask=img.split()[3])
+            img = background
+        img.save(filepath, 'PNG', optimize=True)
+        conn = get_db()
+        with conn.cursor() as c:
+            c.execute('UPDATE tenants SET logo=%s WHERE id=%s', (filename, tid))
+        conn.commit()
+        conn.close()
+        flash('Logo mis à jour avec succès !', 'success')
+    except Exception as e:
+        flash(f'Erreur lors de l\'upload : {str(e)}', 'danger')
+    return redirect(url_for('parametres.index'))
+
+
+@parametres_bp.route('/logo/supprimer', methods=['POST'])
+@login_required
+@patron_requis
+def supprimer_logo():
+    tid = current_user.tenant_id
+    conn = get_db()
+    try:
+        with conn.cursor() as c:
+            c.execute('SELECT logo FROM tenants WHERE id=%s', (tid,))
+            t = c.fetchone()
+            if t and t['logo']:
+                filepath = os.path.join(UPLOAD_FOLDER, t['logo'])
+                if os.path.exists(filepath):
+                    os.remove(filepath)
+            c.execute('UPDATE tenants SET logo=NULL WHERE id=%s', (tid,))
+        conn.commit()
+        flash('Logo supprimé.', 'success')
     except Exception as e:
         flash(f'Erreur : {str(e)}', 'danger')
     finally:
@@ -114,13 +187,11 @@ def configurer_verrou():
             flash('Les mots de passe ne correspondent pas.', 'danger')
             return redirect(url_for('parametres.index'))
         if len(mot_de_passe) < 4:
-            flash('Le mot de passe de verrouillage doit contenir au moins 4 caractères.', 'danger')
+            flash('Le mot de passe doit contenir au moins 4 caractères.', 'danger')
             return redirect(url_for('parametres.index'))
         with conn.cursor() as c:
-            c.execute('''
-                UPDATE parametres SET mot_de_passe_verrou=%s
-                WHERE tenant_id=%s
-            ''', (hash_password(mot_de_passe), tid))
+            c.execute('UPDATE parametres SET mot_de_passe_verrou=%s WHERE tenant_id=%s',
+                      (hash_password(mot_de_passe), tid))
         conn.commit()
         flash('Mot de passe de verrouillage configuré !', 'success')
     except Exception as e:
@@ -144,10 +215,9 @@ def creer_utilisateur():
                 flash('Cet email est déjà utilisé.', 'danger')
                 return redirect(url_for('parametres.index'))
             c.execute('''
-                INSERT INTO users (
-                    tenant_id, nom, prenom, email,
-                    telephone, mot_de_passe, role
-                ) VALUES (%s,%s,%s,%s,%s,%s,%s)
+                INSERT INTO users (tenant_id, nom, prenom, email,
+                telephone, mot_de_passe, role)
+                VALUES (%s,%s,%s,%s,%s,%s,%s)
             ''', (
                 tid,
                 request.form.get('nom','').strip().upper(),
@@ -201,10 +271,8 @@ def reset_mdp_utilisateur(id):
             flash('Le mot de passe doit contenir au moins 6 caractères.', 'danger')
             return redirect(url_for('parametres.index'))
         with conn.cursor() as c:
-            c.execute('''
-                UPDATE users SET mot_de_passe=%s
-                WHERE id=%s AND tenant_id=%s
-            ''', (hash_password(nouveau_mdp), id, tid))
+            c.execute('UPDATE users SET mot_de_passe=%s WHERE id=%s AND tenant_id=%s',
+                      (hash_password(nouveau_mdp), id, tid))
         conn.commit()
         flash('Mot de passe réinitialisé !', 'success')
     except Exception as e:

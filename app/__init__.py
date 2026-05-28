@@ -41,6 +41,8 @@ def create_app():
     from app.modules.partenaires import partenaires_bp
     from app.modules.comptabilite import comptabilite_bp
     from app.modules.facturation import facturation_bp
+    from app.modules.notifications import notifications_bp, demarrer_verificateur
+    from app.modules.paiement import paiement_bp
     from app.modules.commandes import commandes_bp
     from app.modules.livraisons import livraisons_bp
     from app.modules.retours import retours_bp
@@ -58,6 +60,9 @@ def create_app():
     app.register_blueprint(parametres_bp,  url_prefix='/parametres')
     app.register_blueprint(comptabilite_bp, url_prefix='/comptabilite')
     app.register_blueprint(facturation_bp, url_prefix='/facturation')
+    app.register_blueprint(notifications_bp, url_prefix='/notifications')
+    demarrer_verificateur()
+    app.register_blueprint(paiement_bp, url_prefix='/paiement')
     app.register_blueprint(super_admin_bp, url_prefix='/super-admin')
 
     return app

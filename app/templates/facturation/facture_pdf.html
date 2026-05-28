@@ -182,7 +182,13 @@
 <!-- En-tête -->
 <div class="header">
   <div>
-    <div class="company-name">{{ entreprise.nom_entreprise }}</div>
+    <div style="display:flex;align-items:center; gap:.5cm;margin-bottom:.2cm">
+      {% if entreprise.logo %}
+      <img src="{{ 'app/static/uploads/logos/' ~ entreprise.logo }}"
+	   style="width:1.5cm;height:1.5cm;border-radius:6pt;object-fit:cover">
+      {% endif %}
+      <div class="compagny-name">{{ entreprise.nom_entreprise }}</div>
+    </div>
     <div class="company-info">
       {% if entreprise.slogan %}<em>{{ entreprise.slogan }}</em><br>{% endif %}
       {% if entreprise.adresse %}{{ entreprise.adresse }}<br>{% endif %}

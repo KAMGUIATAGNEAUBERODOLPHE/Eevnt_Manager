@@ -8,3 +8,4 @@ instance/
 uploads/
 logs/
 *.logs/
+app/static/uploads/

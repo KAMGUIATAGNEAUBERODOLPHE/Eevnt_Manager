@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block title %}Abonnement{% endblock %}
+{% block page_title %}Abonnement{% endblock %}
+{% block extra_css %}
+<style>
+  .plan-card {
+    background: var(--white); border: 2px solid var(--gray-200);
+    border-radius: 20px; padding: 2rem; text-align: center;
+    transition: all .3s; position: relative; overflow: hidden;
+  }
+  .plan-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .plan-card.popular {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(79,70,229,0.1);
+  }
+  .popular-badge {
+    position: absolute; top: 1rem; right: 1rem;
+    background: var(--primary); color: white;
+    padding: .25rem .75rem; border-radius: 20px;
+    font-size: .72rem; font-weight: 700;
+  }
+  .plan-icon {
+    width: 64px; height: 64px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; margin: 0 auto 1.25rem;
+  }
+  .plan-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.2rem; font-weight: 800; margin-bottom: .5rem;
+  }
+  .plan-price {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: var(--primary); line-height: 1;
+  }
+  .plan-period { font-size: .82rem; color: var(--gray-500); margin-bottom: 1.5rem; }
+  .plan-features {
+    list-style: none; text-align: left;
+    margin-bottom: 2rem; display: flex; flex-direction: column; gap: .6rem;
+  }
+  .plan-features li {
+    display: flex; align-items: center; gap: .6rem;
+    font-size: .85rem; color: var(--gray-700);
+  }
+  .plan-features li i { color: var(--success); }
+  .btn-plan {
+    width: 100%; padding: .9rem;
+    border-radius: 12px; font-size: .95rem; font-weight: 700;
+    cursor: pointer; transition: all .3s; border: none;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-plan-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+  }
+  .btn-plan-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(79,70,229,0.4);
+  }
+  .btn-plan-outline {
+    background: transparent; color: var(--primary);
+    border: 2px solid var(--primary);
+  }
+  .btn-plan-outline:hover { background: var(--primary-bg); }
+  .payment-methods {
+    display: flex; justify-content: center; gap: .75rem;
+    margin-top: 1rem; flex-wrap: wrap;
+  }
+  .payment-method {
+    display: flex; align-items: center; gap: .4rem;
+    padding: .35rem .75rem; border-radius: 8px;
+    font-size: .75rem; font-weight: 600;
+    border: 1px solid var(--gray-200);
+  }
+  .pm-orange { background: #FFF7ED; color: #EA580C; border-color: #FED7AA; }
+  .pm-mtn { background: #FEFCE8; color: #CA8A04; border-color: #FEF08A; }
+  .pm-card { background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; }
+  .savings-badge {
+    background: #ECFDF5; color: #065F46;
+    border: 1px solid #A7F3D0; border-radius: 8px;
+    padding: .4rem .8rem; font-size: .78rem; font-weight: 600;
+    display: inline-block; margin-bottom: 1rem;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Abonnement EventManagerPro</h1>
+    <p>Choisissez le plan qui correspond à vos besoins</p>
+  </div>
+</div>
+
+{% if abonnement and abonnement.statut == 'actif' %}
+<div style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5);border:2px solid #10B981;
+     border-radius:16px;padding:1.5rem 2rem;margin-bottom:2rem;
+     display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+  <div>
+    <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;
+         font-weight:800;color:#065F46;margin-bottom:.3rem">
+      ✅ Abonnement actif
+    </div>
+    <div style="font-size:.85rem;color:#047857">
+      Valable jusqu'au
+      <strong>{{ abonnement.date_fin.strftime('%d/%m/%Y') if abonnement.date_fin else '—' }}</strong>
+      — Montant payé : <strong>{{ "{:,}".format(abonnement.montant).replace(",", " ") }} FCFA</strong>
+    </div>
+  </div>
+  <div style="font-size:.82rem;color:#047857">
+    <i class="fas fa-shield-halved"></i> Renouvellement disponible à tout moment
+  </div>
+</div>
+{% endif %}
+
+<!-- Plans -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:800px;margin:0 auto 2rem">
+
+  <!-- Plan Mensuel -->
+  <div class="plan-card">
+    <div class="plan-icon" style="background:#EEF2FF;color:#4F46E5">📅</div>
+    <div class="plan-name">Plan Mensuel</div>
+    <div class="plan-price">8 500</div>
+    <div class="plan-period">FCFA / mois</div>
+    <ul class="plan-features">
+      <li><i class="fas fa-check"></i> Accès complet à tous les modules</li>
+      <li><i class="fas fa-check"></i> Clients, commandes, stock illimités</li>
+      <li><i class="fas fa-check"></i> Facturation PDF professionnelle</li>
+      <li><i class="fas fa-check"></i> Notifications SMS & in-app</li>
+      <li><i class="fas fa-check"></i> Support technique inclus</li>
+      <li><i class="fas fa-check"></i> Mises à jour gratuites</li>
+    </ul>
+    <form method="POST" action="{{ url_for('paiement.initier', plan='mensuel') }}">
+      <button type="submit" class="btn-plan btn-plan-outline">
+        <i class="fas fa-calendar"></i> Souscrire — 1 mois
+      </button>
+    </form>
+    <div class="payment-methods">
+      <span class="payment-method pm-orange">🟠 Orange Money</span>
+      <span class="payment-method pm-mtn">🟡 MTN MoMo</span>
+      <span class="payment-method pm-card">💳 Carte</span>
+    </div>
+  </div>
+
+  <!-- Plan Annuel -->
+  <div class="plan-card popular">
+    <div class="popular-badge">⭐ Meilleure offre</div>
+    <div class="plan-icon" style="background:#EEF2FF;color:#4F46E5">🏆</div>
+    <div class="plan-name">Plan Annuel</div>
+    <div class="savings-badge">
+      💰 Économisez 2 000 FCFA/mois
+    </div>
+    <div class="plan-price">100 000</div>
+    <div class="plan-period">FCFA / an — soit ~8 333 FCFA/mois</div>
+    <ul class="plan-features">
+      <li><i class="fas fa-check"></i> Tout le plan mensuel inclus</li>
+      <li><i class="fas fa-check"></i> Priorité support technique</li>
+      <li><i class="fas fa-check"></i> Accès aux nouvelles fonctionnalités en avant-première</li>
+      <li><i class="fas fa-check"></i> Sauvegarde automatique des données</li>
+      <li><i class="fas fa-check"></i> Formation à l'utilisation offerte</li>
+      <li><i class="fas fa-check"></i> 12 mois sans interruption</li>
+    </ul>
+    <form method="POST" action="{{ url_for('paiement.initier', plan='annuel') }}">
+      <button type="submit" class="btn-plan btn-plan-primary">
+        <i class="fas fa-trophy"></i> Souscrire — 1 an
+      </button>
+    </form>
+    <div class="payment-methods">
+      <span class="payment-method pm-orange">🟠 Orange Money</span>
+      <span class="payment-method pm-mtn">🟡 MTN MoMo</span>
+      <span class="payment-method pm-card">💳 Carte</span>
+    </div>
+  </div>
+</div>
+
+<!-- Historique paiements -->
+{% if historique %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Historique des paiements</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Référence</th><th>Plan</th><th>Montant</th>
+          <th>Statut</th><th>Date</th><th>Valide jusqu'au</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in historique %}
+        <tr>
+          <td style="font-family:monospace;font-size:.78rem">{{ h.reference }}</td>
+          <td>
+            <span class="badge badge-primary">{{ h.plan|title }}</span>
+          </td>
+          <td><strong>{{ "{:,}".format(h.montant).replace(",", " ") }} FCFA</strong></td>
+          <td>
+            <span class="badge
+              {% if h.statut == 'complete' %}badge-success
+              {% elif h.statut == 'pending' %}badge-warning
+              {% else %}badge-danger{% endif %}">
+              {{ h.statut|title }}
+            </span>
+          </td>
+          <td style="font-size:.8rem;color:var(--gray-500)">
+            {{ h.date_initiation.strftime('%d/%m/%Y %H:%M') if h.date_initiation else '—' }}
+          </td>
+          <td>
+            {% if h.date_fin_abo %}
+            <strong>{{ h.date_fin_abo.strftime('%d/%m/%Y') }}</strong>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Garanties -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem;max-width:800px;margin-left:auto;margin-right:auto">
+  {% for icon, title, desc in [
+    ('fas fa-shield-halved','Paiement sécurisé','Transactions chiffrées via NotchPay'),
+    ('fas fa-rotate-left','Activation immédiate','Accès dès confirmation du paiement'),
+    ('fas fa-headset','Support inclus','Assistance technique dédiée')
+  ] %}
+  <div style="text-align:center;padding:1.25rem;background:var(--gray-50);
+       border-radius:12px;border:1px solid var(--gray-200)">
+    <i class="{{ icon }}" style="font-size:1.5rem;color:var(--primary);margin-bottom:.75rem;display:block"></i>
+    <div style="font-weight:700;font-size:.85rem;margin-bottom:.3rem">{{ title }}</div>
+    <div style="font-size:.78rem;color:var(--gray-500)">{{ desc }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -178,6 +178,7 @@
     flex: 1;
   }
   .topbar-actions { display: flex; align-items: center; gap: .75rem; }
+
   .topbar-btn {
     width: 36px; height: 36px; border-radius: var(--radius-sm);
     border: 1px solid var(--gray-200); background: var(--white);
@@ -436,7 +437,18 @@
   <!-- ── Sidebar ── -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
+      {% if current_user.is_authentificated %}
+        {% set logo_path = 'uploads/logoslogo_' ~ current_user.tenant_id ~ '.png' %}
+	{% set full_path = 'app/static/' ~ logo_path %}
+	<div class="logo-icon">
+          <img src="{{ url_for('static', filename=logo_path) }}"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+	       style="width:38px;height:38px;border-radius:10px;object-fit:cover">
+          <i class="fas fa-calendar-star" style="display:none"></i>
+        </div>
+      {% else %}
       <div class="logo-icon"><i class="fas fa-calendar-star"></i></div>
+      {% endif %}
       <div class="logo-text">Event<span>ManagerPro</span></div>
     </div>
 
@@ -451,6 +463,12 @@
 
     <div class="sidebar-section">
       <div class="sidebar-section-title">Gestion</div>
+      <a href="{{ url_for('notifications.index') }}"
+         class="nav-item {% if 'notifications' in request.endpoint %}active{% endif %}">
+        <div class="nav-icon"><i class="fas fa-bell"></i></div>
+        Notifications
+        <span id="sidebarNotifBadge" class="nav-badge" style="display:none"></span>
+      </a>
       <a href="{{ url_for('clients.index') }}"
          class="nav-item {% if 'clients' in request.endpoint %}active{% endif %}">
         <div class="nav-icon"><i class="fas fa-users"></i></div>
@@ -499,6 +517,11 @@
 	 class="nav-item {% if 'comptabilite' in request.endpoint %}active{% endif %}">
 	<div class="nav-icon"><i class="fas fa-chart-line"></i></div>
 	Comptabilite
+      </a>
+      <a href="{{ url_for('paiement.abonnement') }}"
+         class="nav-item {% if 'paiement' in request.endpoint %}active{% endif %}">
+        <div class="nav-icon"><i class="fas fa-credit-card"></i></div>
+        Abonnement
       </a>
       <a href="{{ url_for('parametres.index') }}"
          class="nav-item {% if 'parametres' in request.endpoint %}active{% endif %}">
@@ -562,6 +585,25 @@
 </div>
 
 <script>
+// ── Compteur notifications ──
+{% if current_user.is_authenticated %}
+function updateNotifCount() {
+  fetch('/notifications/count')
+    .then(r => r.json())
+    .then(data => {
+      const badge = document.getElementById('notifBadge');
+      if(data.count > 0) {
+        badge.textContent = data.count > 9 ? '9+' : data.count;
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }).catch(() => {});
+}
+updateNotifCount();
+setInterval(updateNotifCount, 30000);
+{% endif %}
+
 // ── Date ──
 const d = new Date();
 document.getElementById('currentDate')?.setAttribute('textContent',
